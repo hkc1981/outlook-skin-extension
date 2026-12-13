@@ -1,0 +1,94 @@
+{
+  "manifest_version": 3,
+  "name": "Outlookify - Work Mode for Social Feeds",
+  "version": "1.2.0",
+  "description": "將 Facebook、YouTube、Instagram、X (Twitter) 與 Threads 的版面即時轉換為 Microsoft Outlook Web 三欄式介面，支援深淺色主題、廣告過濾與一鍵切換。",
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Outlookify 設定",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "toggle-outlook-mode": {
+      "suggested_key": {
+        "default": "Alt+Shift+O",
+        "mac": "Alt+Shift+O"
+      },
+      "description": "快速切換 Outlook 偽裝模式"
+    },
+    "boss-screen": {
+      "suggested_key": {
+        "default": "Alt+Shift+B",
+        "mac": "Alt+Shift+B"
+      },
+      "description": "老闆鍵：瞬間顯示假收件匣畫面並暫停影片"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.youtube.com/*"
+      ],
+      "css": [
+        "content/outlook-base.css",
+        "content/youtube.css"
+      ],
+      "js": [
+        "content/outlook-shell.js",
+        "content/youtube-email.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://*.facebook.com/*"
+      ],
+      "css": [
+        "content/outlook-base.css",
+        "content/facebook.css"
+      ],
+      "js": [
+        "content/outlook-shell.js",
+        "content/facebook-email.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://*.instagram.com/*",
+        "https://www.threads.net/*",
+        "https://www.threads.com/*",
+        "https://threads.net/*",
+        "https://threads.com/*"
+      ],
+      "css": [
+        "content/outlook-base.css",
+        "content/social-feed.css"
+      ],
+      "js": [
+        "content/outlook-shell.js",
+        "content/social-email.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+/* ==========================================================================
+   Outlookify - Facebook Direct-Feed 2-Pane Outlook Inbox + Reading Pane
+   ========================================================================== */
+
+html:not([data-outlookify="on"]) .ol-fb-mail-chrome,
+html:not([data-outlookify="on"]) #ol-fb-reading-pane {
+  display: none !important;
+}
+
+/* Filter out Facebook Sponsored / Ad posts when enabled */
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-fb-ads="hide"] .ol-fb-ad-hidden {
+  display: none !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"] {
+  --web-wash: #f5f5f5 !important;
+  --surface-background: #ffffff !important;
+  --card-background: #ffffff !important;
+  --card-background-flat: #ffffff !important;
+  --primary-text: #242424 !important;
+  --secondary-text: #616161 !important;
+  --accent: #0f6cbd !important;
+  --blue-link: #0f6cbd !important;
+  --divider: #edebe9 !important;
+  background: #f5f5f5 !important;
+  color-scheme: light !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"] body {
+  background: #f5f5f5 !important;
+  color: #242424 !important;
+  font-family: var(--ol-font) !important;
+}
+
+/* Hide Facebook native top header, right contacts rail, left nav rail, and Stories */
+html[data-outlookify="on"][data-outlookify-site="facebook"] div[role="banner"],
+html[data-outlookify="on"][data-outlookify-site="facebook"] div[role="complementary"],
+html[data-outlookify="on"][data-outlookify-site="facebook"] div[data-pagelet="LeftRail"],
+html[data-outlookify="on"][data-outlookify-site="facebook"] div[data-pagelet="RightRail"],
+html[data-outlookify="on"][data-outlookify-site="facebook"] div[aria-label="限時動態"],
+html[data-outlookify="on"][data-outlookify-site="facebook"] div[aria-label="Stories"] {
+  display: none !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"] div[role="navigation"]:not([role="main"] *) {
+  display: none !important;
+}
+
+/* Force Facebook's flex wrapper around [role="main"] to align left instead of center */
+html[data-outlookify="on"][data-outlookify-site="facebook"] .ol-fb-flex-left {
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+}
+
+/* Position Facebook's live [role="main"] directly in the Middle Outlook Inbox Column! */
+html[data-outlookify="on"][data-outlookify-site="facebook"] div[role="main"] {
+  position: relative !important;
+  margin-top: var(--ol-offset-top) !important;
+  margin-left: var(--ol-offset-left) !important;
+  margin-right: 0 !important;
+  width: var(--ol-list-w) !important;
+  min-width: var(--ol-list-w) !important;
+  max-width: var(--ol-list-w) !important;
+  padding: 0 0 80px 0 !important;
+  background: #ffffff !important;
+  border-right: 1px solid #e1dfdd !important;
+  min-height: calc(100vh - var(--ol-offset-top)) !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
+/* Constrain inner feed wrappers cleanly to our middle inbox column width */
+html[data-outlookify="on"][data-outlookify-site="facebook"] div[role="main"] > div {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* ---------- Each Wrapped Facebook Post = One Outlook Inbox Row ---------- */
+html[data-outlookify="on"][data-outlookify-site="facebook"] .ol-fb-email-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #ffffff !important;
+  border: none !important;
+  border-bottom: 1px solid #edebe9 !important;
+  border-left: 3px solid transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transition: background 0.1s ease !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"] .ol-fb-email-card.ol-is-unread {
+  border-left-color: #0f6cbd !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"] .ol-fb-email-card:hover {
+  background: #f5f5f5 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"] .ol-fb-email-card.ol-is-selected {
+  background: #ebf3fc !important;
+  border-left-color: #0f6cbd !important;
+}
+
+/* Hide Facebook's bulky native post UI inside wrapped rows unless user clicks "展開原貼文互動" */
+html[data-outlookify="on"][data-outlookify-site="facebook"] .ol-fb-email-card:not(.ol-fb-show-native) > :not(.ol-fb-mail-chrome) {
+  display: none !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"] .ol-fb-mail-chrome {
+  width: 100% !important;
+  cursor: pointer !important;
+  font-family: var(--ol-font) !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"] .ol-fb-mail-chrome .ol-mail-row-bar {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  padding: 11px 14px !important;
+}
+
+/* Media Privacy Modes inside Facebook Reading Pane & expanded native posts */
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-media="blur"] .ol-rp-thumb-img,
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-media="blur"] .ol-fb-show-native img {
+  filter: blur(10px) grayscale(80%) !important;
+  transition: filter 0.2s ease !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-media="blur"] .ol-rp-thumb-img:hover,
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-media="blur"] .ol-fb-show-native img:hover {
+  filter: none !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-media="hide"] .ol-rp-imgs-wrap {
+  display: none !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-media="grayscale"] .ol-rp-thumb-img,
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-media="grayscale"] .ol-fb-show-native img {
+  filter: grayscale(100%) !important;
+}
+
+/* ==========================================================================
+   Facebook Dark Mode Overrides
+   ========================================================================== */
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-theme="dark"] {
+  --web-wash: #141414 !important;
+  --surface-background: #1f1f1f !important;
+  --card-background: #1f1f1f !important;
+  --card-background-flat: #1f1f1f !important;
+  --primary-text: #f3f2f1 !important;
+  --secondary-text: #adadad !important;
+  --divider: #2e2e2e !important;
+  background: #141414 !important;
+  color-scheme: dark !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-theme="dark"] body {
+  background: #141414 !important;
+  color: #f3f2f1 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-theme="dark"] div[role="main"] {
+  background: #1f1f1f !important;
+  border-right-color: #333333 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-theme="dark"] .ol-fb-email-card {
+  background: #1f1f1f !important;
+  border-bottom-color: #2e2e2e !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-theme="dark"] .ol-fb-email-card:hover {
+  background: #292929 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-theme="dark"] .ol-fb-email-card.ol-is-selected {
+  background: #0f3a60 !important;
+  border-left-color: #479ef5 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-theme="dark"] .ol-fb-email-card.ol-is-unread {
+  border-left-color: #479ef5 !important;
+}

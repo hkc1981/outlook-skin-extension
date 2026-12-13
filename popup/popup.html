@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outlookify 設定</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-title">
+      <span class="logo-dot">O</span>
+      <span>Outlookify</span>
+    </div>
+    <span class="badge">Work Mode</span>
+  </header>
+
+  <main class="content">
+    <div class="card">
+      <label class="row">
+        <div>
+          <div class="row-title">啟用 Outlook 偽裝介面</div>
+          <div class="row-desc">即時將版面轉為 Microsoft Outlook 風格</div>
+        </div>
+        <input type="checkbox" id="enabled" class="switch" />
+      </label>
+    </div>
+
+    <div class="section-label">套用網站（左側圖示對照）</div>
+    <div class="card">
+      <label class="row">
+        <span class="row-title">✉ Facebook（郵件圖示）</span>
+        <input type="checkbox" id="enableFacebook" class="switch" />
+      </label>
+      <div class="sep"></div>
+      <label class="row">
+        <span class="row-title">🗓 YouTube（行事曆圖示）</span>
+        <input type="checkbox" id="enableYoutube" class="switch" />
+      </label>
+      <div class="sep"></div>
+      <label class="row">
+        <span class="row-title">👥 Instagram（連絡人圖示）</span>
+        <input type="checkbox" id="enableInstagram" class="switch" />
+      </label>
+      <div class="sep"></div>
+      <label class="row">
+        <span class="row-title">☑ X / Twitter（待辦圖示）</span>
+        <input type="checkbox" id="enableX" class="switch" />
+      </label>
+      <div class="sep"></div>
+      <label class="row">
+        <span class="row-title">📁 Threads（檔案圖示）</span>
+        <input type="checkbox" id="enableThreads" class="switch" />
+      </label>
+      <div class="sep"></div>
+      <label class="row">
+        <div>
+          <div class="row-title">過濾贊助廣告貼文</div>
+          <div class="row-desc">自動隱藏 FB / X / IG 河道上的贊助廣告</div>
+        </div>
+        <input type="checkbox" id="filterFbAds" class="switch" />
+      </label>
+    </div>
+
+    <div class="section-label">外觀與隱私</div>
+    <div class="card">
+      <div class="row row-col">
+        <label for="theme" class="row-title">介面外觀主題</label>
+        <select id="theme" class="select">
+          <option value="light">☀️ 一般模式（Outlook 淺色）</option>
+          <option value="dark">🌙 黑暗模式（Outlook 深色）</option>
+        </select>
+      </div>
+      <div class="sep"></div>
+      <div class="row row-col">
+        <label for="density" class="row-title">郵件清單檢視模式</label>
+        <select id="density" class="select">
+          <option value="expanded">展開郵件卡片（每則貼文顯示完整郵件頭）</option>
+          <option value="compact">精簡收件匣清單（點擊單列再展開內容）</option>
+        </select>
+      </div>
+      <div class="sep"></div>
+      <div class="row row-col">
+        <label for="mediaMode" class="row-title">媒體顯示模式（縮圖 / 圖片 / 影片）</label>
+        <select id="mediaMode" class="select">
+          <option value="blur">模糊預覽（滑鼠移入顯示）</option>
+          <option value="hide">完全隱藏縮圖（純文字郵件風格）</option>
+          <option value="grayscale">低調灰階模式</option>
+          <option value="normal">正常顯示</option>
+        </select>
+      </div>
+      <div class="sep"></div>
+      <label class="row">
+        <div>
+          <div class="row-title">分頁偽裝（標題與圖示）</div>
+          <div class="row-desc">顯示為「收件匣 - Outlook」</div>
+        </div>
+        <input type="checkbox" id="tabDisguise" class="switch" />
+      </label>
+    </div>
+
+    <button id="bossModeBtn" class="boss-btn" type="button">
+      切換老闆鍵（假收件匣畫面）
+    </button>
+
+    <div class="shortcuts">
+      <div><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd> 切換偽裝模式</div>
+      <div><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> 老闆鍵（暫停影片 + 假郵件）</div>
+    </div>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

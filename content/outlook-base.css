@@ -1,0 +1,1189 @@
+/* ==========================================================================
+   Outlookify Base Chrome (Microsoft Outlook Web / Fluent UI)
+   ========================================================================== */
+
+:root {
+  --ol-topbar-h: 48px;
+  --ol-ribbon-h: 44px;
+  --ol-rail-w: 48px;
+  --ol-sidebar-w: 200px;
+  --ol-list-w: 390px;
+  --ol-offset-top: 92px;
+  --ol-offset-left: 248px;
+
+  --ol-blue: #0f6cbd;
+  --ol-blue-hover: #115ea3;
+  --ol-blue-soft: #cfe4fa;
+  --ol-bg: #f5f5f5;
+  --ol-surface: #ffffff;
+  --ol-border: #e1dfdd;
+  --ol-text: #242424;
+  --ol-text-muted: #616161;
+  --ol-font: "Segoe UI", "Segoe UI Web (West European)", "Microsoft JhengHei UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+}
+
+/* Hide shell completely when disabled */
+html:not([data-outlookify="on"]) #outlookify-shell,
+html:not([data-outlookify="on"]) #outlookify-boss-screen {
+  display: none !important;
+}
+
+/* Shell container */
+html[data-outlookify="on"] #outlookify-shell {
+  font-family: var(--ol-font) !important;
+  color: var(--ol-text) !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  box-sizing: border-box !important;
+}
+
+html[data-outlookify="on"] #outlookify-shell *,
+html[data-outlookify="on"] #outlookify-boss-screen * {
+  box-sizing: border-box !important;
+  font-family: var(--ol-font) !important;
+}
+
+/* Top Blue Suite Bar */
+.ol-topbar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: var(--ol-topbar-h) !important;
+  background: var(--ol-blue) !important;
+  color: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 12px 0 4px !important;
+  z-index: 2147483000 !important;
+  user-select: none !important;
+}
+
+.ol-topbar-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 180px !important;
+}
+
+.ol-brand {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: #ffffff !important;
+}
+
+.ol-icon-btn {
+  width: 36px !important;
+  height: 36px !important;
+  border: none !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+}
+
+.ol-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.ol-search-form {
+  flex: 1 !important;
+  max-width: 520px !important;
+  height: 32px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-radius: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 10px !important;
+  gap: 8px !important;
+  transition: background 0.15s ease !important;
+}
+
+.ol-search-form:focus-within {
+  background: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+}
+
+.ol-search-icon {
+  color: var(--ol-blue) !important;
+  flex-shrink: 0 !important;
+}
+
+.ol-search-input {
+  width: 100% !important;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  color: #242424 !important;
+  font-size: 13px !important;
+}
+
+.ol-topbar-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.ol-avatar {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  background: #004e8c !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: 6px !important;
+  cursor: default !important;
+}
+
+/* Command Ribbon */
+.ol-ribbon {
+  position: fixed !important;
+  top: var(--ol-topbar-h) !important;
+  left: var(--ol-rail-w) !important;
+  right: 0 !important;
+  height: var(--ol-ribbon-h) !important;
+  background: var(--ol-surface) !important;
+  border-bottom: 1px solid var(--ol-border) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 14px !important;
+  z-index: 2147482990 !important;
+  user-select: none !important;
+}
+
+.ol-ribbon-left,
+.ol-ribbon-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.ol-btn-primary {
+  height: 30px !important;
+  padding: 0 14px !important;
+  border: none !important;
+  border-radius: 4px !important;
+  background: var(--ol-blue) !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  cursor: pointer !important;
+}
+
+.ol-btn-primary:hover {
+  background: var(--ol-blue-hover) !important;
+}
+
+.ol-divider {
+  width: 1px !important;
+  height: 20px !important;
+  background: var(--ol-border) !important;
+  margin: 0 4px !important;
+}
+
+.ol-ribbon-btn {
+  height: 30px !important;
+  padding: 0 10px !important;
+  border: none !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: var(--ol-text) !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
+
+.ol-ribbon-btn:hover {
+  background: #f3f2f1 !important;
+}
+
+.ol-subtle-pill {
+  border: 1px solid var(--ol-border) !important;
+  color: var(--ol-text-muted) !important;
+  font-size: 12px !important;
+}
+
+.ol-subtle-pill.is-active {
+  background: var(--ol-blue-soft) !important;
+  border-color: var(--ol-blue) !important;
+  color: var(--ol-blue) !important;
+  font-weight: 600 !important;
+}
+
+/* Far-Left App Rail */
+.ol-rail {
+  position: fixed !important;
+  top: var(--ol-topbar-h) !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: var(--ol-rail-w) !important;
+  background: #f0f0f0 !important;
+  border-right: 1px solid var(--ol-border) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  padding-top: 8px !important;
+  gap: 6px !important;
+  z-index: 2147482995 !important;
+}
+
+.ol-rail-item {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 4px !important;
+  color: #424242 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transition: background 0.12s ease, color 0.12s ease !important;
+}
+
+.ol-rail-item:hover {
+  background: #e4e4e4 !important;
+  color: #0f6cbd !important;
+}
+
+.ol-rail-item.is-active {
+  color: var(--ol-blue) !important;
+  background: #ffffff !important;
+}
+
+.ol-rail-item.is-active::before {
+  content: "" !important;
+  position: absolute !important;
+  left: -4px !important;
+  top: 8px !important;
+  bottom: 8px !important;
+  width: 3px !important;
+  border-radius: 2px !important;
+  background: var(--ol-blue) !important;
+}
+
+/* Folder Sidebar */
+.ol-sidebar {
+  position: fixed !important;
+  top: var(--ol-offset-top) !important;
+  left: var(--ol-rail-w) !important;
+  bottom: 0 !important;
+  width: var(--ol-sidebar-w) !important;
+  background: var(--ol-bg) !important;
+  border-right: 1px solid var(--ol-border) !important;
+  padding: 10px 8px !important;
+  overflow-y: auto !important;
+  z-index: 2147482980 !important;
+  user-select: none !important;
+}
+
+.ol-sidebar-section {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--ol-text-muted) !important;
+  padding: 10px 10px 6px !important;
+}
+
+.ol-folder-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+.ol-folder-item {
+  width: 100% !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  border: none !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: var(--ol-text) !important;
+  font-size: 13px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  cursor: pointer !important;
+  text-align: left !important;
+}
+
+.ol-folder-item:hover {
+  background: #eaeaea !important;
+}
+
+.ol-folder-item.is-active {
+  background: var(--ol-blue-soft) !important;
+  color: var(--ol-blue) !important;
+  font-weight: 600 !important;
+}
+
+.ol-folder-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  color: inherit !important;
+  opacity: 0.85 !important;
+}
+
+.ol-folder-label {
+  flex: 1 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.ol-folder-count {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--ol-blue) !important;
+}
+
+/* Boss Screen (Fake Outlook Inbox + Reading Pane) */
+#outlookify-boss-screen {
+  display: none !important;
+}
+
+html[data-outlookify="on"][data-outlookify-boss="on"] #outlookify-boss-screen {
+  display: flex !important;
+  position: fixed !important;
+  top: var(--ol-offset-top) !important;
+  left: var(--ol-offset-left) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: #fafafa !important;
+  z-index: 2147482970 !important;
+  color: var(--ol-text) !important;
+}
+
+.ol-boss-list {
+  width: 340px !important;
+  min-width: 280px !important;
+  background: #ffffff !important;
+  border-right: 1px solid var(--ol-border) !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.ol-boss-list-header {
+  height: 42px !important;
+  padding: 0 16px !important;
+  border-bottom: 1px solid var(--ol-border) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 20px !important;
+}
+
+.ol-boss-tab {
+  font-size: 14px !important;
+  color: var(--ol-text-muted) !important;
+  padding: 10px 0 !important;
+  border-bottom: 2px solid transparent !important;
+}
+
+.ol-boss-tab.is-active {
+  color: var(--ol-text) !important;
+  font-weight: 600 !important;
+  border-bottom-color: var(--ol-blue) !important;
+}
+
+.ol-boss-rows {
+  overflow-y: auto !important;
+  flex: 1 !important;
+}
+
+.ol-boss-row {
+  padding: 12px 16px !important;
+  border-bottom: 1px solid #edebe9 !important;
+  border-left: 3px solid transparent !important;
+  cursor: pointer !important;
+}
+
+.ol-boss-row:hover {
+  background: #f5f5f5 !important;
+}
+
+.ol-boss-row.is-unread {
+  border-left-color: var(--ol-blue) !important;
+}
+
+.ol-boss-row.is-selected {
+  background: #ebf3fc !important;
+}
+
+.ol-boss-row-top {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  margin-bottom: 3px !important;
+}
+
+.ol-boss-sender {
+  font-size: 14px !important;
+  color: var(--ol-text) !important;
+  font-weight: 400 !important;
+}
+
+.ol-boss-row.is-unread .ol-boss-sender,
+.ol-boss-row.is-unread .ol-boss-subject {
+  font-weight: 600 !important;
+}
+
+.ol-boss-time {
+  font-size: 11px !important;
+  color: var(--ol-text-muted) !important;
+  white-space: nowrap !important;
+}
+
+.ol-boss-subject {
+  font-size: 13px !important;
+  color: var(--ol-blue) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  margin-bottom: 2px !important;
+}
+
+.ol-boss-preview {
+  font-size: 12px !important;
+  color: var(--ol-text-muted) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.ol-boss-reader {
+  flex: 1 !important;
+  padding: 20px 28px !important;
+  overflow-y: auto !important;
+  background: #fafafa !important;
+}
+
+.ol-boss-reader-subject {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: var(--ol-text) !important;
+  margin-bottom: 16px !important;
+}
+
+.ol-boss-reader-card {
+  background: #ffffff !important;
+  border: 1px solid var(--ol-border) !important;
+  border-radius: 6px !important;
+  padding: 20px 24px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+.ol-boss-reader-meta {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding-bottom: 16px !important;
+  margin-bottom: 16px !important;
+  border-bottom: 1px solid #edebe9 !important;
+}
+
+.ol-boss-avatar {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  background: var(--ol-blue) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.ol-boss-meta-sender {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--ol-text) !important;
+}
+
+.ol-boss-meta-to {
+  font-size: 12px !important;
+  color: var(--ol-text-muted) !important;
+  margin-top: 2px !important;
+}
+
+.ol-boss-reader-body {
+  white-space: pre-wrap !important;
+  font-size: 14px !important;
+  line-height: 1.7 !important;
+  color: #242424 !important;
+  margin: 0 !important;
+}
+
+/* Responsive collapse of folder pane on narrow windows */
+@media (max-width: 960px) {
+  :root {
+    --ol-sidebar-w: 0px;
+    --ol-offset-left: 48px;
+  }
+  .ol-sidebar {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Shared Inbox Row & Right Reading Pane Styles (YouTube & Facebook)
+   ========================================================================== */
+
+.ol-mail-checkbox {
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  border: 1.5px solid #8a8886 !important;
+  border-radius: 2px !important;
+  margin-top: 8px !important;
+  background: #ffffff !important;
+  display: inline-block !important;
+}
+
+.ol-mail-avatar {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  border-radius: 50% !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-top: 1px !important;
+  flex-shrink: 0 !important;
+}
+
+.ol-mail-summary {
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+
+.ol-mail-line1 {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+}
+
+.ol-mail-sender {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: #242424 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.ol-mail-right-meta {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex-shrink: 0 !important;
+}
+
+.ol-mail-attach-badge {
+  font-size: 11px !important;
+  color: #616161 !important;
+}
+
+.ol-mail-time {
+  font-size: 11px !important;
+  color: #616161 !important;
+  white-space: nowrap !important;
+}
+
+.ol-mail-subject {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #0f6cbd !important;
+  margin-top: 2px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.ol-mail-preview {
+  font-size: 12px !important;
+  color: #616161 !important;
+  margin-top: 2px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Right Reading Pane (Fixed on YouTube, Flex on Facebook) */
+.ol-reading-pane {
+  position: fixed !important;
+  top: var(--ol-offset-top) !important;
+  left: calc(var(--ol-offset-left) + var(--ol-list-w)) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: #f5f5f5 !important;
+  padding: 20px 28px 40px !important;
+  overflow-y: auto !important;
+  z-index: 2147482920 !important;
+  font-family: var(--ol-font) !important;
+  color: #242424 !important;
+  box-sizing: border-box !important;
+}
+
+.ol-reading-pane * {
+  box-sizing: border-box !important;
+  font-family: var(--ol-font) !important;
+}
+
+.ol-rp-empty {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  color: #616161 !important;
+  max-width: 380px !important;
+  margin: 0 auto !important;
+}
+
+.ol-rp-empty-title {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: #242424 !important;
+  margin-top: 12px !important;
+}
+
+.ol-rp-empty-sub {
+  font-size: 13px !important;
+  color: #616161 !important;
+  margin-top: 6px !important;
+  line-height: 1.5 !important;
+}
+
+.ol-rp-subject {
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  color: #242424 !important;
+  margin-bottom: 14px !important;
+  line-height: 1.35 !important;
+}
+
+.ol-rp-card {
+  background: #ffffff !important;
+  border: 1px solid #e1dfdd !important;
+  border-radius: 6px !important;
+  padding: 20px 24px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
+.ol-rp-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding-bottom: 16px !important;
+  margin-bottom: 16px !important;
+  border-bottom: 1px solid #edebe9 !important;
+}
+
+.ol-rp-meta {
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+
+.ol-rp-sender {
+  font-size: 14px !important;
+  color: #242424 !important;
+}
+
+.ol-rp-email {
+  font-size: 12px !important;
+  color: #616161 !important;
+  margin-left: 4px !important;
+}
+
+.ol-rp-to {
+  font-size: 12px !important;
+  color: #616161 !important;
+  margin-top: 3px !important;
+}
+
+.ol-rp-header-actions {
+  flex-shrink: 0 !important;
+}
+
+.ol-rp-link-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  border: 1px solid #c8c6c4 !important;
+  border-radius: 4px !important;
+  background: #ffffff !important;
+  color: #242424 !important;
+  font-size: 12px !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+}
+
+.ol-rp-link-btn:hover {
+  background: #f3f2f1 !important;
+}
+
+.ol-rp-body {
+  font-size: 14px !important;
+  line-height: 1.7 !important;
+  color: #242424 !important;
+}
+
+.ol-rp-note {
+  margin: 0 0 16px 0 !important;
+  color: #424242 !important;
+}
+
+.ol-rp-paragraph {
+  margin: 0 0 12px 0 !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+}
+
+/* Outlook Attachment Box inside Reading Pane */
+.ol-rp-attachment-box {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  flex-wrap: wrap !important;
+  background: #fafafa !important;
+  border: 1px solid #e1dfdd !important;
+  border-radius: 6px !important;
+  padding: 12px 16px !important;
+  margin-top: 14px !important;
+}
+
+.ol-rp-attach-info {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+
+.ol-rp-attach-icon {
+  font-size: 18px !important;
+}
+
+.ol-rp-attach-text {
+  min-width: 0 !important;
+}
+
+.ol-rp-attach-name {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #242424 !important;
+}
+
+.ol-rp-attach-sub {
+  font-size: 12px !important;
+  color: #616161 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 420px !important;
+}
+
+.ol-rp-attach-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+.ol-rp-btn-primary {
+  height: 32px !important;
+  padding: 0 14px !important;
+  border: none !important;
+  border-radius: 4px !important;
+  background: #0f6cbd !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+}
+
+.ol-rp-btn-primary:hover {
+  background: #115ea3 !important;
+}
+
+.ol-rp-btn-secondary {
+  height: 32px !important;
+  padding: 0 12px !important;
+  border: 1px solid #c8c6c4 !important;
+  border-radius: 4px !important;
+  background: #ffffff !important;
+  color: #242424 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+}
+
+.ol-rp-btn-secondary:hover {
+  background: #f3f2f1 !important;
+}
+
+.ol-rp-thumb-wrap {
+  margin-top: 16px !important;
+}
+
+.ol-rp-thumb-img {
+  max-width: 100% !important;
+  max-height: 440px !important;
+  border-radius: 4px !important;
+  border: 1px solid #e1dfdd !important;
+  display: block !important;
+}
+
+.ol-rp-imgs-wrap {
+  margin-top: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+
+.ol-rp-player-wrap {
+  margin-top: 16px !important;
+  width: 100% !important;
+  aspect-ratio: 16 / 9 !important;
+  background: #000000 !important;
+  border-radius: 4px !important;
+  overflow: hidden !important;
+}
+
+.ol-rp-iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: none !important;
+}
+
+/* ==========================================================================
+   Outlook Web Dark Mode (html[data-outlookify-theme="dark"])
+   ========================================================================== */
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] {
+  --ol-blue: #479ef5;
+  --ol-blue-hover: #62abf5;
+  --ol-blue-soft: #0f3a60;
+  --ol-bg: #141414;
+  --ol-surface: #1f1f1f;
+  --ol-border: #333333;
+  --ol-text: #f3f2f1;
+  --ol-text-muted: #adadad;
+  color-scheme: dark !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-topbar {
+  background: #0a0a0a !important;
+  border-bottom: 1px solid #2b2b2b !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-search-form {
+  background: #292929 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-search-form:focus-within {
+  background: #333333 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-search-input {
+  color: #f3f2f1 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-search-input::placeholder {
+  color: #adadad !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-ribbon {
+  background: #1f1f1f !important;
+  border-bottom-color: #333333 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-btn-primary {
+  background: #115ea3 !important;
+  color: #ffffff !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-btn-primary:hover {
+  background: #0f6cbd !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-ribbon-btn {
+  color: #f3f2f1 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-ribbon-btn:hover {
+  background: #2e2e2e !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-subtle-pill {
+  border-color: #3d3d3d !important;
+  color: #d6d6d6 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-subtle-pill.is-active {
+  background: #0f3a60 !important;
+  border-color: #479ef5 !important;
+  color: #77b7f7 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rail {
+  background: #141414 !important;
+  border-right-color: #2e2e2e !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rail-item {
+  color: #c8c6c4 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rail-item.is-active {
+  background: #292929 !important;
+  color: #479ef5 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-sidebar {
+  background: #1a1a1a !important;
+  border-right-color: #2e2e2e !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-folder-item {
+  color: #f3f2f1 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-folder-item:hover {
+  background: #292929 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-folder-item.is-active {
+  background: #0f3a60 !important;
+  color: #77b7f7 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-folder-count {
+  color: #62abf5 !important;
+}
+
+/* Inbox Row Elements in Dark Mode */
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-mail-checkbox {
+  background: #1f1f1f !important;
+  border-color: #666666 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-mail-sender {
+  color: #f3f2f1 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-mail-subject {
+  color: #62abf5 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-mail-preview,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-mail-time,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-mail-attach-badge {
+  color: #adadad !important;
+}
+
+/* Right Reading Pane in Dark Mode */
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-reading-pane {
+  background: #141414 !important;
+  color: #f3f2f1 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-empty-title,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-subject,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-sender,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-body,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-attach-name {
+  color: #f3f2f1 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-empty-sub,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-email,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-to,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-note,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-attach-sub {
+  color: #adadad !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-card {
+  background: #1f1f1f !important;
+  border-color: #333333 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-header {
+  border-bottom-color: #2e2e2e !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-attachment-box {
+  background: #292929 !important;
+  border-color: #3d3d3d !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-link-btn,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-btn-secondary {
+  background: #292929 !important;
+  border-color: #444444 !important;
+  color: #f3f2f1 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-link-btn:hover,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-btn-secondary:hover {
+  background: #363636 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-btn-primary {
+  background: #115ea3 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-btn-primary:hover {
+  background: #0f6cbd !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rp-thumb-img {
+  border-color: #333333 !important;
+}
+
+/* Boss Screen in Dark Mode */
+html[data-outlookify="on"][data-outlookify-theme="dark"] #outlookify-boss-screen {
+  background: #141414 !important;
+  color: #f3f2f1 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-list {
+  background: #1f1f1f !important;
+  border-right-color: #333333 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-list-header {
+  border-bottom-color: #333333 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-tab.is-active {
+  color: #f3f2f1 !important;
+  border-bottom-color: #479ef5 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-row {
+  border-bottom-color: #2e2e2e !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-row:hover {
+  background: #292929 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-row.is-selected {
+  background: #0f3a60 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-sender,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-reader-subject,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-meta-sender,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-reader-body {
+  color: #f3f2f1 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-subject {
+  color: #62abf5 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-reader {
+  background: #141414 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-reader-card {
+  background: #1f1f1f !important;
+  border-color: #333333 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-boss-reader-meta {
+  border-bottom-color: #2e2e2e !important;
+}
+
+/* ==========================================================================
+   One-Click Layout Switch (Outlook <-> Original Page)
+   ========================================================================== */
+
+.ol-switch-orig-btn {
+  border: 1px solid #0f6cbd !important;
+  color: #0f6cbd !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  background: #f0f6fc !important;
+}
+
+.ol-switch-orig-btn:hover {
+  background: #cfe4fa !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-switch-orig-btn {
+  border-color: #479ef5 !important;
+  color: #77b7f7 !important;
+  background: #0f3a60 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-switch-orig-btn:hover {
+  background: #115ea3 !important;
+  color: #ffffff !important;
+}
+
+/* Floating one-click button to switch back to Outlook mode when on original layout */
+#outlookify-restore-fab {
+  position: fixed !important;
+  right: 18px !important;
+  bottom: 18px !important;
+  height: 36px !important;
+  padding: 0 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border-radius: 18px !important;
+  background: rgba(15, 108, 189, 0.88) !important;
+  color: #ffffff !important;
+  font-family: var(--ol-font) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  cursor: pointer !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22) !important;
+  backdrop-filter: blur(6px) !important;
+  z-index: 2147483000 !important;
+  opacity: 0.72 !important;
+  transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease !important;
+}
+
+#outlookify-restore-fab:hover {
+  opacity: 1 !important;
+  background: #0f6cbd !important;
+  transform: translateY(-1px) !important;
+}
+
+html[data-outlookify="on"] #outlookify-restore-fab {
+  display: none !important;
+}
