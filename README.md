@@ -37,16 +37,38 @@
 
 ---
 
-## 安裝方式（開發人員模式載入）
+## 安裝方式（本地載入 Local Extension）
 
-1. 下載或 `git clone` 本專案：
-   ```bash
-   git clone https://github.com/hkc1981/outlook-skin-extension.git
-   ```
-2. 在 Chrome 開啟 `chrome://extensions/`（Edge 請開啟 `edge://extensions/`）。
-3. 開啟右上角的 **「開發人員模式 (Developer mode)」**。
-4. 點擊 **「載入未封裝項目 (Load unpacked)」**，選擇本專案資料夾 `outlook-skin-extension`。
-5. 開啟 Facebook 或 YouTube 即可生效！
+本擴充功能採用純本地載入，無需透過 Chrome 線上應用程式商店，支援 **Chrome / Edge / Brave / Arc** 等所有 Chromium 核心瀏覽器。
+
+### 步驟 1：取得程式碼
+任選以下其中一種方式：
+- **方式 A（最簡單，不需 Git）**：點選本頁面右上角綠色 **`<> Code`** 按鈕 → **`Download ZIP`** → 解壓縮到電腦任一資料夾（例如 `Documents/outlook-skin-extension`，**請勿刪除該資料夾**）。
+- **方式 B（使用 Git）**：
+  ```bash
+  git clone https://github.com/hkc1981/outlook-skin-extension.git
+  ```
+
+### 步驟 2：在瀏覽器載入本地擴充功能
+1. 在瀏覽器網址列輸入對應的擴充功能管理頁並按下 Enter：
+   - **Chrome**：`chrome://extensions/`
+   - **Edge**：`edge://extensions/`
+   - **Brave**：`brave://extensions/`
+   - **Arc**：`arc://extensions/`
+2. 開啟右上角（Edge 在左側）的 **「開發人員模式 (Developer mode)」** 開關。
+3. 點擊左上角的 **「載入未封裝項目 (Load unpacked)」**。
+4. 選擇剛剛解壓縮／clone 下來的 **`outlook-skin-extension`** 資料夾（確認該資料夾內直接包含 `manifest.json`）。
+5. 載入完成後，建議點擊瀏覽器右上角拼圖圖示 🧩，將 **Outlookify** 釘選（Pin）到工具列方便隨時切換設定。
+6. 開啟或重新整理 **Facebook** / **YouTube** 分頁即可立即生效！
+
+### 日後如何更新擴充功能
+1. 若使用 Git，在資料夾內執行 `git pull`（或重新下載 ZIP 覆蓋原資料夾）。
+2. 回到 `chrome://extensions/`，在 **Outlookify** 卡片右下角點擊 **重新載入圖示（↻）**。
+3. 重新整理已開啟的 Facebook / YouTube 分頁即可套用最新版。
+
+### 權限與安全性說明
+- 本擴充功能僅申請最小必要權限 **`storage`**（用於在本機記住你的深淺色主題、欄寬與開關設定）。
+- 零外部伺服器連線、零追蹤、不讀取任何 Cookie 或帳密資料。
 
 ---
 
