@@ -100,11 +100,11 @@
       }
       const rect = cur.getBoundingClientRect();
       if (
-        rect.width >= 260 &&
-        rect.height >= 100 &&
-        rect.height <= 3000 &&
+        rect.width >= 240 &&
+        rect.height >= 80 &&
         cur.parentElement &&
-        cur.parentElement.children.length >= 2
+        cur.parentElement.children.length >= 2 &&
+        cur.parentElement.children.length <= 200
       ) {
         best = cur;
       }
@@ -117,7 +117,7 @@
     const mainEl = document.querySelector('div[role="main"]') || document.body;
     const candidates = new Set();
 
-    // 1. aria-posinset
+    // 1. aria-posinset (most accurate post-level wrapper)
     mainEl.querySelectorAll('div[aria-posinset]').forEach((el) => {
       if (!isOwnUi(el)) candidates.add(el);
     });
@@ -134,7 +134,14 @@
       if (!isOwnUi(el)) candidates.add(el);
     });
 
-    // 4. Modern Facebook hidden heading ("動態消息貼文" / "News Feed posts") sibling container
+    // 4. Direct children of div[role="feed"]
+    mainEl.querySelectorAll('div[role="feed"] > div').forEach((el) => {
+      if (!isOwnUi(el) && !el.querySelector('div[aria-posinset]') && (el.innerText || '').trim().length > 15) {
+        candidates.add(el);
+      }
+    });
+
+    // 5. Modern Facebook hidden heading ("動態消息貼文" / "News Feed posts") sibling container
     mainEl.querySelectorAll('h3').forEach((h3) => {
       if (isOwnUi(h3)) return;
       const txt = (h3.textContent || '').trim();
@@ -142,7 +149,7 @@
         const listContainer = h3.nextElementSibling || h3.parentElement?.nextElementSibling;
         if (listContainer) {
           Array.from(listContainer.children).forEach((child) => {
-            if (!isOwnUi(child) && (child.innerText || '').trim().length > 20) {
+            if (!isOwnUi(child) && (child.innerText || '').trim().length > 15) {
               candidates.add(child);
             }
           });
@@ -150,7 +157,7 @@
       }
     });
 
-    // 5. Action buttons ("讚" / "Like" / "留言" / "Comment" / "分享" / "Share") upward anchor
+    // 6. Action buttons ("讚" / "Like" / "留言" / "Comment" / "分享" / "Share") upward anchor
     mainEl.querySelectorAll('div[role="button"], [data-ad-comet-preview="message"], [data-ad-preview="message"]').forEach((el) => {
       if (isOwnUi(el)) return;
       const label = (el.getAttribute('aria-label') || '').trim();
@@ -158,7 +165,8 @@
       const isAction =
         el.hasAttribute('data-ad-comet-preview') ||
         el.hasAttribute('data-ad-preview') ||
-        /^(讚|Like|留言|Comment|Leave a comment|撰寫留言|分享|Share)$/i.test(label) ||
+        /^(讚|已讚|Like|留言|留下留言|Comment|Leave a comment|撰寫留言|分享|Share)$/i.test(label) ||
+        label.includes('傳送這個給朋友') ||
         /^(讚|Like|留言|Comment|分享|Share)$/i.test(txt);
       if (isAction) {
         const card = findPostCardAncestor(el, mainEl);
@@ -166,11 +174,24 @@
       }
     });
 
-    // Deduplicate: drop wrappers that contain another candidate
+    // Deduplicate:
+    // - Exclude huge feed-list wrappers that contain >= 2 distinct top-level posts
+    // - For nested shared posts (outer post wrapping 1 inner shared post), keep the OUTER post!
     const arr = Array.from(candidates);
-    return arr.filter((el) => {
+    const filtered = arr.filter((el) => {
+      let containedCount = 0;
       for (const other of arr) {
-        if (other !== el && el.contains(other)) return false;
+        if (other !== el && el.contains(other)) containedCount++;
+      }
+      // If el contains 2+ other candidates, el is likely a feed list container, not a single post
+      if (containedCount >= 2) return false;
+      return true;
+    });
+
+    // Now drop any inner candidate that is already inside an outer post card
+    return filtered.filter((el) => {
+      for (const other of filtered) {
+        if (other !== el && other.contains(el)) return false;
       }
       return true;
     });
@@ -210,7 +231,7 @@
     el.querySelectorAll('[data-ad-comet-preview="message"], [data-ad-preview="message"], div[dir="auto"], span[dir="auto"]').forEach((node) => {
       if (isOwnUi(node) || node.closest('h2, h3, h4')) return;
       const t = (node.innerText || node.textContent || '').trim();
-      if (!t || t.length < 4 || t === sender || uiNoise.test(t)) return;
+      if (!t || t.length < 2 || t === sender || uiNoise.test(t)) return;
       if (seenTexts.has(t)) return;
       for (const existing of seenTexts) {
         if (existing.includes(t) && existing.length > t.length) return;
@@ -223,7 +244,7 @@
       const rawLines = (el.innerText || '')
         .split('\n')
         .map((s) => s.trim())
-        .filter((s) => s.length >= 4 && s !== sender && !uiNoise.test(s));
+        .filter((s) => s.length >= 2 && s !== sender && !uiNoise.test(s));
       if (!sender && rawLines.length > 0 && rawLines[0].length <= 40) {
         sender = rawLines.shift();
       }

@@ -1,223 +1,160 @@
 /* ==========================================================================
-   Outlookify - Unified 2-Pane Outlook Layout for X (Twitter), Instagram, Threads
+   Outlookify - Self-Contained 2-Pane Outlook Workspace for X, Instagram, Threads
+   Zero layout conflicts with native React/StyleX/Virtualized DOMs!
    ========================================================================== */
 
-html:not([data-outlookify="on"]) .ol-social-mail-chrome,
-html:not([data-outlookify="on"]) #ol-social-reading-pane {
+html:not([data-outlookify="on"]) #ol-social-workspace {
   display: none !important;
 }
 
-/* Filter out promoted / sponsored posts when ad-filter is enabled */
-html[data-outlookify="on"][data-outlookify-fb-ads="hide"] .ol-social-ad-hidden {
-  display: none !important;
+/* Keep native page mounted underneath (so infinite scroll & hydration keep working) */
+html[data-outlookify="on"][data-outlookify-site="x"] body > div:not(#outlookify-shell):not(#outlookify-boss-screen):not(#ol-social-workspace):not(#outlookify-list-resizer),
+html[data-outlookify="on"][data-outlookify-site="instagram"] body > div:not(#outlookify-shell):not(#outlookify-boss-screen):not(#ol-social-workspace):not(#outlookify-list-resizer),
+html[data-outlookify="on"][data-outlookify-site="threads"] body > div:not(#outlookify-shell):not(#outlookify-boss-screen):not(#ol-social-workspace):not(#outlookify-list-resizer) {
+  opacity: 0.001 !important;
+  pointer-events: none !important;
 }
 
-/* Shared Base Light / Dark Background for X, IG, Threads */
-html[data-outlookify="on"][data-outlookify-site="x"],
-html[data-outlookify="on"][data-outlookify-site="instagram"],
-html[data-outlookify="on"][data-outlookify-site="threads"] {
+html[data-outlookify="on"][data-outlookify-site="x"] #ol-social-workspace,
+html[data-outlookify="on"][data-outlookify-site="instagram"] #ol-social-workspace,
+html[data-outlookify="on"][data-outlookify-site="threads"] #ol-social-workspace {
+  position: fixed !important;
+  top: var(--ol-offset-top) !important;
+  left: var(--ol-offset-left) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  display: flex !important;
   background: #f5f5f5 !important;
-  color-scheme: light !important;
-}
-
-html[data-outlookify="on"][data-outlookify-site="x"] body,
-html[data-outlookify="on"][data-outlookify-site="instagram"] body,
-html[data-outlookify="on"][data-outlookify-site="threads"] body {
-  background: #f5f5f5 !important;
+  z-index: 2147482900 !important;
+  font-family: var(--ol-font) !important;
   color: #242424 !important;
+}
+
+html[data-outlookify="on"] #ol-social-workspace * {
+  box-sizing: border-box !important;
   font-family: var(--ol-font) !important;
 }
 
-/* ---------- X (Twitter) Layout ---------- */
-html[data-outlookify="on"][data-outlookify-site="x"] header[role="banner"],
-html[data-outlookify="on"][data-outlookify-site="x"] [data-testid="sidebarColumn"],
-html[data-outlookify="on"][data-outlookify-site="x"] [data-testid="DMDrawer"],
-html[data-outlookify="on"][data-outlookify-site="x"] [data-testid="GrokDrawer"] {
-  display: none !important;
-}
-
-html[data-outlookify="on"][data-outlookify-site="x"] .ol-x-reset-parent {
-  justify-content: flex-start !important;
-  align-items: stretch !important;
-  margin-left: 0 !important;
-  padding-left: 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
-}
-
-html[data-outlookify="on"][data-outlookify-site="x"] main[role="main"] {
-  position: relative !important;
-  align-items: flex-start !important;
-  flex: none !important;
-  margin-top: var(--ol-offset-top) !important;
-  margin-left: var(--ol-offset-left) !important;
-  margin-right: 0 !important;
+/* Middle Inbox Column (synced with draggable --ol-list-w!) */
+.ol-social-inbox-pane {
   width: var(--ol-list-w) !important;
-  min-width: var(--ol-list-w) !important;
-  max-width: var(--ol-list-w) !important;
-  overflow-x: hidden !important;
-}
-
-html[data-outlookify="on"][data-outlookify-site="x"] main[role="main"] > div {
-  width: var(--ol-list-w) !important;
-  min-width: var(--ol-list-w) !important;
-  max-width: var(--ol-list-w) !important;
-}
-
-html[data-outlookify="on"][data-outlookify-site="x"] [data-testid="primaryColumn"] {
-  width: var(--ol-list-w) !important;
-  min-width: var(--ol-list-w) !important;
-  max-width: var(--ol-list-w) !important;
-  background: #ffffff !important;
-  border-left: none !important;
-  border-right: 1px solid #e1dfdd !important;
-  min-height: calc(100vh - var(--ol-offset-top)) !important;
-}
-
-/* De-virtualize X tweet cells so collapsed Outlook rows stack cleanly with 0 overlap/gaps */
-html[data-outlookify="on"][data-outlookify-site="x"] div[data-testid="cellInnerDiv"] {
-  position: relative !important;
-  transform: none !important;
-  top: auto !important;
-  width: 100% !important;
-}
-
-/* ---------- Instagram Layout ---------- */
-html[data-outlookify="on"][data-outlookify-site="instagram"] nav,
-html[data-outlookify="on"][data-outlookify-site="instagram"] div[role="navigation"],
-html[data-outlookify="on"][data-outlookify-site="instagram"] div[role="menu"],
-html[data-outlookify="on"][data-outlookify-site="instagram"] .ol-ig-hide-chrome {
-  display: none !important;
-}
-
-html[data-outlookify="on"][data-outlookify-site="instagram"] .ol-ig-reset-parent {
-  margin-left: 0 !important;
-  padding-left: 0 !important;
-  justify-content: flex-start !important;
-  align-items: stretch !important;
-  width: 100% !important;
-  max-width: 100% !important;
-}
-
-html[data-outlookify="on"][data-outlookify-site="instagram"] main[role="main"],
-html[data-outlookify="on"][data-outlookify-site="instagram"] main {
-  position: relative !important;
-  margin-top: var(--ol-offset-top) !important;
-  margin-left: var(--ol-offset-left) !important;
-  margin-right: 0 !important;
-  width: var(--ol-list-w) !important;
-  min-width: var(--ol-list-w) !important;
-  max-width: var(--ol-list-w) !important;
-  padding: 0 0 80px 0 !important;
+  min-width: 260px !important;
+  flex-shrink: 0 !important;
   background: #ffffff !important;
   border-right: 1px solid #e1dfdd !important;
-  min-height: calc(100vh - var(--ol-offset-top)) !important;
-  box-sizing: border-box !important;
-  overflow-x: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
 }
 
-html[data-outlookify="on"][data-outlookify-site="instagram"] .ol-ig-feed-col,
-html[data-outlookify="on"][data-outlookify-site="instagram"] main article {
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+.ol-social-inbox-header {
+  height: 42px !important;
+  padding: 0 14px !important;
+  border-bottom: 1px solid #e1dfdd !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-shrink: 0 !important;
 }
 
-/* ---------- Threads Layout ---------- */
-html[data-outlookify="on"][data-outlookify-site="threads"] nav,
-html[data-outlookify="on"][data-outlookify-site="threads"] header:not(.ol-topbar),
-html[data-outlookify="on"][data-outlookify-site="threads"] .ol-threads-hide-chrome {
-  display: none !important;
+.ol-social-inbox-tabs {
+  display: flex !important;
+  align-items: center !important;
+  gap: 18px !important;
 }
 
-html[data-outlookify="on"][data-outlookify-site="threads"] .ol-threads-reset-parent {
-  justify-content: flex-start !important;
-  align-items: stretch !important;
-  margin-left: 0 !important;
-  padding-left: 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
+.ol-social-tab {
+  font-size: 13px !important;
+  color: #616161 !important;
+  padding: 10px 0 !important;
+  border-bottom: 2px solid transparent !important;
 }
 
-html[data-outlookify="on"][data-outlookify-site="threads"] .ol-threads-feed-col {
-  position: relative !important;
-  margin-top: var(--ol-offset-top) !important;
-  margin-left: var(--ol-offset-left) !important;
-  margin-right: 0 !important;
-  width: var(--ol-list-w) !important;
-  min-width: var(--ol-list-w) !important;
-  max-width: var(--ol-list-w) !important;
-  padding: 0 0 80px 0 !important;
-  background: #ffffff !important;
-  border-right: 1px solid #e1dfdd !important;
-  min-height: calc(100vh - var(--ol-offset-top)) !important;
-  box-sizing: border-box !important;
-  overflow-x: hidden !important;
+.ol-social-tab.is-active {
+  color: #242424 !important;
+  font-weight: 600 !important;
+  border-bottom-color: #0f6cbd !important;
 }
 
-html[data-outlookify="on"][data-outlookify-site="threads"][data-outlookify-theme="dark"] .ol-threads-feed-col {
-  background: #1f1f1f !important;
-  border-right-color: #333333 !important;
+.ol-social-count {
+  font-size: 11px !important;
+  color: #616161 !important;
 }
 
-/* ---------- Wrapped Social Post = Outlook Inbox Row ---------- */
-html[data-outlookify="on"] .ol-social-email-card {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  background: #ffffff !important;
-  border: none !important;
+.ol-social-list-rows {
+  flex: 1 !important;
+  overflow-y: auto !important;
+}
+
+.ol-social-row {
   border-bottom: 1px solid #edebe9 !important;
   border-left: 3px solid transparent !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+  cursor: pointer !important;
   transition: background 0.1s ease !important;
 }
 
-html[data-outlookify="on"] .ol-social-email-card.ol-is-unread {
+.ol-social-row.ol-is-unread {
   border-left-color: #0f6cbd !important;
 }
 
-html[data-outlookify="on"] .ol-social-email-card:hover {
+.ol-social-row:hover {
   background: #f5f5f5 !important;
 }
 
-html[data-outlookify="on"] .ol-social-email-card.ol-is-selected {
+.ol-social-row.ol-is-selected {
   background: #ebf3fc !important;
   border-left-color: #0f6cbd !important;
 }
 
-html[data-outlookify="on"] .ol-social-email-card:not(.ol-social-show-native) > :not(.ol-social-mail-chrome) {
-  display: none !important;
-}
-
-html[data-outlookify="on"] .ol-social-mail-chrome {
-  width: 100% !important;
-  cursor: pointer !important;
-  font-family: var(--ol-font) !important;
-}
-
-html[data-outlookify="on"] .ol-social-mail-chrome .ol-mail-row-bar {
+.ol-social-row .ol-mail-row-bar {
   display: flex !important;
   align-items: flex-start !important;
   gap: 10px !important;
   padding: 11px 14px !important;
 }
 
-/* ---------- Media Privacy Modes ---------- */
-html[data-outlookify="on"][data-outlookify-media="blur"] #ol-social-reading-pane .ol-rp-thumb-img,
-html[data-outlookify="on"][data-outlookify-media="blur"] .ol-social-show-native img {
+.ol-social-load-more-wrap {
+  padding: 10px 14px !important;
+  border-top: 1px solid #edebe9 !important;
+  background: #fafafa !important;
+  flex-shrink: 0 !important;
+}
+
+.ol-social-load-more-btn {
+  width: 100% !important;
+  height: 32px !important;
+  border: 1px solid #c8c6c4 !important;
+  border-radius: 4px !important;
+  background: #ffffff !important;
+  color: #0f6cbd !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+.ol-social-load-more-btn:hover {
+  background: #ebf3fc !important;
+  border-color: #0f6cbd !important;
+}
+
+/* Right Reading Pane inside Flex Workspace */
+.ol-social-reading-pane {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  flex: 1 !important;
+  height: 100% !important;
+}
+
+/* Media Privacy Modes */
+html[data-outlookify="on"][data-outlookify-media="blur"] #ol-social-reading-pane .ol-rp-thumb-img {
   filter: blur(10px) grayscale(80%) !important;
   transition: filter 0.2s ease !important;
 }
 
-html[data-outlookify="on"][data-outlookify-media="blur"] #ol-social-reading-pane .ol-rp-thumb-img:hover,
-html[data-outlookify="on"][data-outlookify-media="blur"] .ol-social-show-native img:hover {
+html[data-outlookify="on"][data-outlookify-media="blur"] #ol-social-reading-pane .ol-rp-thumb-img:hover {
   filter: none !important;
 }
 
@@ -225,45 +162,64 @@ html[data-outlookify="on"][data-outlookify-media="hide"] #ol-social-reading-pane
   display: none !important;
 }
 
-html[data-outlookify="on"][data-outlookify-media="grayscale"] #ol-social-reading-pane .ol-rp-thumb-img,
-html[data-outlookify="on"][data-outlookify-media="grayscale"] .ol-social-show-native img {
+html[data-outlookify="on"][data-outlookify-media="grayscale"] #ol-social-reading-pane .ol-rp-thumb-img {
   filter: grayscale(100%) !important;
 }
 
-/* ---------- Dark Mode Overrides for X, Instagram, Threads ---------- */
-html[data-outlookify="on"][data-outlookify-theme="dark"][data-outlookify-site="x"],
-html[data-outlookify="on"][data-outlookify-theme="dark"][data-outlookify-site="instagram"],
-html[data-outlookify="on"][data-outlookify-theme="dark"][data-outlookify-site="threads"],
-html[data-outlookify="on"][data-outlookify-theme="dark"][data-outlookify-site="x"] body,
-html[data-outlookify="on"][data-outlookify-theme="dark"][data-outlookify-site="instagram"] body,
-html[data-outlookify="on"][data-outlookify-theme="dark"][data-outlookify-site="threads"] body {
+/* ---------- Dark Mode Overrides ---------- */
+html[data-outlookify="on"][data-outlookify-theme="dark"] #ol-social-workspace {
   background: #141414 !important;
   color: #f3f2f1 !important;
-  color-scheme: dark !important;
 }
 
-html[data-outlookify="on"][data-outlookify-theme="dark"][data-outlookify-site="x"] [data-testid="primaryColumn"],
-html[data-outlookify="on"][data-outlookify-theme="dark"][data-outlookify-site="instagram"] main,
-html[data-outlookify="on"][data-outlookify-theme="dark"][data-outlookify-site="threads"] main,
-html[data-outlookify="on"][data-outlookify-theme="dark"][data-outlookify-site="threads"] div[role="main"] {
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-inbox-pane {
   background: #1f1f1f !important;
   border-right-color: #333333 !important;
 }
 
-html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-email-card {
-  background: #1f1f1f !important;
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-inbox-header {
+  border-bottom-color: #333333 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-tab.is-active {
+  color: #f3f2f1 !important;
+  border-bottom-color: #479ef5 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-tab,
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-count {
+  color: #adadad !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-row {
   border-bottom-color: #2e2e2e !important;
 }
 
-html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-email-card:hover {
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-row:hover {
   background: #292929 !important;
 }
 
-html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-email-card.ol-is-selected {
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-row.ol-is-selected {
   background: #0f3a60 !important;
   border-left-color: #479ef5 !important;
 }
 
-html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-email-card.ol-is-unread {
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-row.ol-is-unread {
   border-left-color: #479ef5 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-load-more-wrap {
+  background: #1a1a1a !important;
+  border-top-color: #333333 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-load-more-btn {
+  background: #292929 !important;
+  border-color: #444444 !important;
+  color: #62abf5 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-social-load-more-btn:hover {
+  background: #0f3a60 !important;
+  border-color: #479ef5 !important;
 }
