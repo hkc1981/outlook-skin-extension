@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS = {
   mediaMode: 'blur', // 'blur' | 'hide' | 'grayscale' | 'normal'
   density: 'expanded', // 'expanded' | 'compact'
   theme: 'light', // 'light' | 'dark'
+  listWidth: 390,
   tabDisguise: true,
   bossMode: false
 };

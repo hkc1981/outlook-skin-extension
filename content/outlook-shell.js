@@ -12,6 +12,7 @@
     mediaMode: 'blur', // 'blur' | 'hide' | 'grayscale' | 'normal'
     density: 'expanded', // 'expanded' | 'compact'
     theme: 'light', // 'light' | 'dark'
+    listWidth: 390,
     tabDisguise: true,
     bossMode: false
   };
@@ -106,6 +107,9 @@
     root.dataset.outlookifyTheme = currentSettings.theme || 'light';
     root.dataset.outlookifyFbAds = currentSettings.filterFbAds === false ? 'show' : 'hide';
     root.dataset.outlookifyBoss = active && currentSettings.bossMode ? 'on' : 'off';
+
+    const w = Math.max(260, Math.min(720, Number(currentSettings.listWidth) || 390));
+    root.style.setProperty('--ol-list-w', `${w}px`);
 
     if (active && currentSettings.bossMode) {
       pauseAllMedia();
@@ -436,9 +440,50 @@
       chrome.storage.sync.set(patch);
     });
 
+    const resizer = document.createElement('div');
+    resizer.id = 'outlookify-list-resizer';
+    resizer.title = '拖曳調整信件列表寬度（雙擊重設）';
+
+    let isDragging = false;
+    let currentWidth = Math.max(260, Math.min(720, Number(currentSettings.listWidth) || 390));
+
+    resizer.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      isDragging = true;
+      resizer.classList.add('is-dragging');
+      document.body.classList.add('ol-is-resizing');
+      resizer.setPointerCapture(e.pointerId);
+    });
+
+    resizer.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const offsetLeft = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ol-offset-left')) || 248;
+      const maxAllowed = Math.min(720, Math.max(300, window.innerWidth - offsetLeft - 280));
+      currentWidth = Math.round(Math.max(260, Math.min(maxAllowed, e.clientX - offsetLeft)));
+      document.documentElement.style.setProperty('--ol-list-w', `${currentWidth}px`);
+    });
+
+    const endDrag = (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      resizer.classList.remove('is-dragging');
+      document.body.classList.remove('ol-is-resizing');
+      try { resizer.releasePointerCapture(e.pointerId); } catch (_) {}
+      chrome.storage.sync.set({ listWidth: currentWidth });
+    };
+
+    resizer.addEventListener('pointerup', endDrag);
+    resizer.addEventListener('pointercancel', endDrag);
+    resizer.addEventListener('dblclick', () => {
+      currentWidth = 390;
+      document.documentElement.style.setProperty('--ol-list-w', '390px');
+      chrome.storage.sync.set({ listWidth: 390 });
+    });
+
     document.body.appendChild(shell);
     document.body.appendChild(bossOverlay);
     document.body.appendChild(restoreFab);
+    document.body.appendChild(resizer);
 
     bindShellEvents(shell, bossOverlay);
     syncToolbarState();

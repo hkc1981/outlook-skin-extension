@@ -1187,3 +1187,49 @@ html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-switch-orig-btn:hov
 html[data-outlookify="on"] #outlookify-restore-fab {
   display: none !important;
 }
+
+/* ==========================================================================
+   Draggable Column Resizer between Message List and Reading Pane
+   ========================================================================== */
+
+#outlookify-list-resizer {
+  display: none !important;
+}
+
+html[data-outlookify="on"]:not([data-outlookify-boss="on"]):not([data-outlookify-yt-page="watch"]) #outlookify-list-resizer {
+  display: block !important;
+  position: fixed !important;
+  top: var(--ol-offset-top) !important;
+  left: calc(var(--ol-offset-left) + var(--ol-list-w) - 3px) !important;
+  width: 7px !important;
+  bottom: 0 !important;
+  cursor: col-resize !important;
+  z-index: 2147482960 !important;
+  background: transparent !important;
+  transition: background 0.12s ease !important;
+}
+
+html[data-outlookify="on"] #outlookify-list-resizer::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 3px !important;
+  width: 2px !important;
+  background: transparent !important;
+  transition: background 0.12s ease !important;
+}
+
+html[data-outlookify="on"] #outlookify-list-resizer:hover::after,
+html[data-outlookify="on"] #outlookify-list-resizer.is-dragging::after {
+  background: var(--ol-blue) !important;
+}
+
+body.ol-is-resizing {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+body.ol-is-resizing iframe {
+  pointer-events: none !important;
+}
