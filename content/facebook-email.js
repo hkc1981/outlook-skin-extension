@@ -122,9 +122,11 @@
       if (!isOwnUi(el)) candidates.add(el);
     });
 
-    // 2. top-level role="article"
+    // 2. top-level role="article" (skip inline comments which have "留言" / "Comment by" aria-label)
     mainEl.querySelectorAll('div[role="article"]').forEach((el) => {
       if (isOwnUi(el)) return;
+      const al = el.getAttribute('aria-label') || '';
+      if (/留言|Comment by|回覆|Reply by/i.test(al)) return;
       if (el.parentElement && el.parentElement.closest('div[role="article"]')) return;
       candidates.add(el);
     });
@@ -175,16 +177,19 @@
     });
 
     // Deduplicate:
-    // - Exclude huge feed-list wrappers that contain >= 2 distinct top-level posts
-    // - For nested shared posts (outer post wrapping 1 inner shared post), keep the OUTER post!
-    const arr = Array.from(candidates);
+    // - Never treat role="feed" or role="main" as a single post
+    // - Exclude huge feed-list wrappers that contain >= 3 distinct top-level posts
+    //   (never drop explicit aria-posinset / FeedUnit post cards!)
+    const arr = Array.from(candidates).filter(
+      (el) => el !== mainEl && el.getAttribute('role') !== 'feed'
+    );
     const filtered = arr.filter((el) => {
+      if (el.matches('div[aria-posinset], div[data-pagelet^="FeedUnit"]')) return true;
       let containedCount = 0;
       for (const other of arr) {
         if (other !== el && el.contains(other)) containedCount++;
       }
-      // If el contains 2+ other candidates, el is likely a feed list container, not a single post
-      if (containedCount >= 2) return false;
+      if (containedCount >= 3) return false;
       return true;
     });
 
@@ -482,18 +487,20 @@
       return true;
     }
 
-    // 2. Check header links / subtitle spans using visible-character reconstruction
-    //    (defeats Facebook's obfuscated hidden-span "S p o n s o r e d" / "贊 助" markup)
-    const headerCandidates = el.querySelectorAll('a[role="link"], span[id], span > span');
+    // 2. Check header links / subtitle spans for Sponsored ads AND Suggested pages/groups/reels
+    const adOrSuggestedRegex =
+      /^(贊助|贊助內容|Sponsored|Paid partnership|為你推薦|為您推薦|向你推薦|推薦貼文|建議貼文|推薦社團|你可能認識的朋友|Reels 與短片|Suggested for you|Suggested post|Suggested groups|Suggested pages|People you may know|Reels and short videos|为你推荐|推荐小组|你可能认识的人)$/i;
+
+    const headerCandidates = el.querySelectorAll('a[role="link"], span, div[dir="auto"]');
     let checked = 0;
     for (const node of headerCandidates) {
       if (isOwnUi(node)) continue;
-      if (++checked > 45) break;
+      if (++checked > 60) break;
 
       const raw = (node.textContent || '').trim();
       if (!raw || raw.length > 80) continue;
 
-      if (/^(贊助|贊助內容|Sponsored|Paid partnership)$/i.test(raw)) {
+      if (adOrSuggestedRegex.test(raw)) {
         return true;
       }
 
@@ -509,8 +516,10 @@
       }
     }
 
-    // 3. Check SVG/Canvas "Sponsored" / "贊助" label (some FB builds render Sponsored via <use> / <canvas>)
-    const ariaSponsored = el.querySelector('svg[aria-label="贊助"], svg[aria-label="Sponsored"], canvas[aria-label="贊助"], canvas[aria-label="Sponsored"]');
+    // 3. Check SVG/Canvas "Sponsored" / "贊助" label
+    const ariaSponsored = el.querySelector(
+      'svg[aria-label="贊助"], svg[aria-label="Sponsored"], canvas[aria-label="贊助"], canvas[aria-label="Sponsored"]'
+    );
     if (ariaSponsored) return true;
 
     return false;
