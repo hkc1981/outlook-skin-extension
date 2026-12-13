@@ -86,23 +86,31 @@
     return readingPaneEl;
   }
 
+  function isCommentArticle(el) {
+    if (!el || !el.matches('div[role="article"]')) return false;
+    const al = el.getAttribute('aria-label') || '';
+    return /留言|Comment by|回覆|Reply by/i.test(al);
+  }
+
   function findPostCardAncestor(anchorEl, mainEl) {
     let cur = anchorEl;
     let best = null;
-    for (let depth = 0; depth < 14 && cur && cur !== mainEl && cur !== document.body; depth++) {
+    for (let depth = 0; depth < 24 && cur && cur !== mainEl && cur !== document.body; depth++) {
       if (isOwnUi(cur)) return null;
+      if (cur.getAttribute('role') === 'feed') break;
       if (cur.matches('div[aria-posinset], div[data-pagelet^="FeedUnit"]')) {
         return cur;
       }
-      if (cur.matches('div[role="article"]')) {
+      if (cur.matches('div[role="article"]') && !isCommentArticle(cur)) {
         const parentArticle = cur.parentElement?.closest('div[role="article"]');
-        if (!parentArticle) return cur;
+        if (!parentArticle || isCommentArticle(parentArticle)) return cur;
       }
       const rect = cur.getBoundingClientRect();
       if (
-        rect.width >= 240 &&
-        rect.height >= 80 &&
+        rect.width >= 260 &&
+        rect.height >= 90 &&
         cur.parentElement &&
+        cur.parentElement !== mainEl &&
         cur.parentElement.children.length >= 2 &&
         cur.parentElement.children.length <= 200
       ) {
@@ -116,30 +124,36 @@
   function findFeedPostElements() {
     const mainEl = document.querySelector('div[role="main"]') || document.body;
     const candidates = new Set();
+    const trustedTopLevel = new Set();
 
     // 1. aria-posinset (most accurate post-level wrapper)
     mainEl.querySelectorAll('div[aria-posinset]').forEach((el) => {
-      if (!isOwnUi(el)) candidates.add(el);
+      if (!isOwnUi(el)) {
+        candidates.add(el);
+        trustedTopLevel.add(el);
+      }
     });
 
-    // 2. top-level role="article" (skip inline comments which have "留言" / "Comment by" aria-label)
+    // 2. top-level role="article" (skip inline comments)
     mainEl.querySelectorAll('div[role="article"]').forEach((el) => {
-      if (isOwnUi(el)) return;
-      const al = el.getAttribute('aria-label') || '';
-      if (/留言|Comment by|回覆|Reply by/i.test(al)) return;
+      if (isOwnUi(el) || isCommentArticle(el)) return;
       if (el.parentElement && el.parentElement.closest('div[role="article"]')) return;
       candidates.add(el);
     });
 
     // 3. data-pagelet^="FeedUnit"
     mainEl.querySelectorAll('div[data-pagelet^="FeedUnit"]').forEach((el) => {
-      if (!isOwnUi(el)) candidates.add(el);
+      if (!isOwnUi(el)) {
+        candidates.add(el);
+        trustedTopLevel.add(el);
+      }
     });
 
-    // 4. Direct children of div[role="feed"]
+    // 4. Direct children of div[role="feed"] (works on Home Feed, Groups, and Fan Pages!)
     mainEl.querySelectorAll('div[role="feed"] > div').forEach((el) => {
       if (!isOwnUi(el) && !el.querySelector('div[aria-posinset]') && (el.innerText || '').trim().length > 15) {
         candidates.add(el);
+        trustedTopLevel.add(el);
       }
     });
 
@@ -148,20 +162,28 @@
       if (isOwnUi(h3)) return;
       const txt = (h3.textContent || '').trim();
       if (/^(動態消息貼文|動態消息|News Feed posts|Feed posts)$/i.test(txt)) {
-        const listContainer = h3.nextElementSibling || h3.parentElement?.nextElementSibling;
+        let listContainer = h3.nextElementSibling || h3.parentElement?.nextElementSibling;
+        // Unwrap single-child wrapper divs if needed
+        for (let d = 0; d < 3 && listContainer && listContainer.children.length === 1; d++) {
+          listContainer = listContainer.firstElementChild;
+        }
         if (listContainer) {
           Array.from(listContainer.children).forEach((child) => {
             if (!isOwnUi(child) && (child.innerText || '').trim().length > 15) {
               candidates.add(child);
+              trustedTopLevel.add(child);
             }
           });
         }
       }
     });
 
-    // 6. Action buttons & group post headers upward anchor
+    // 6. Action buttons & group/page post headers upward anchor (skip buttons inside inline comments!)
     mainEl.querySelectorAll('div[role="button"], [data-ad-comet-preview="message"], [data-ad-preview="message"], h2 a[href*="/groups/"], h3 a[href*="/groups/"], h4 a[href*="/groups/"]').forEach((el) => {
       if (isOwnUi(el)) return;
+      const closestArt = el.closest('div[role="article"]');
+      if (closestArt && isCommentArticle(closestArt)) return;
+
       const label = (el.getAttribute('aria-label') || '').trim();
       const txt = (el.textContent || '').trim();
       const isAction =
@@ -179,13 +201,12 @@
 
     // Deduplicate:
     // - Never treat role="feed" or role="main" as a single post
-    // - Exclude huge feed-list wrappers that contain >= 3 distinct top-level posts
-    //   (never drop explicit aria-posinset / FeedUnit post cards!)
+    // - Always keep trustedTopLevel feed units (aria-posinset, FeedUnit, role="feed" > div, News Feed list children)
     const arr = Array.from(candidates).filter(
       (el) => el !== mainEl && el.getAttribute('role') !== 'feed'
     );
     const filtered = arr.filter((el) => {
-      if (el.matches('div[aria-posinset], div[data-pagelet^="FeedUnit"]')) return true;
+      if (trustedTopLevel.has(el)) return true;
       let containedCount = 0;
       for (const other of arr) {
         if (other !== el && el.contains(other)) containedCount++;
@@ -194,7 +215,7 @@
       return true;
     });
 
-    // Now drop any inner candidate that is already inside an outer post card
+    // Drop any inner candidate that is already inside an outer post card
     return filtered.filter((el) => {
       for (const other of filtered) {
         if (other !== el && other.contains(el)) return false;
