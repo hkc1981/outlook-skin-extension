@@ -581,9 +581,34 @@
       el.classList.remove('ol-is-unread');
       el.classList.add('ol-is-selected');
 
-      // Re-extract fresh images/text in case lazy content hydrated after first scan
+      // Auto-click Facebook's native "See more" / "顯示更多" button so the Reading Pane shows full text
+      let clickedSeeMore = false;
+      el.querySelectorAll('div[role="button"], span[role="button"]').forEach((btn) => {
+        if (isOwnUi(btn)) return;
+        const t = (btn.textContent || '').trim();
+        if (/^(See more|顯示更多|查看更多|展開更多)$/i.test(t)) {
+          try {
+            btn.click();
+            clickedSeeMore = true;
+          } catch (_) {}
+        }
+      });
+
       const freshMeta = extractPostData(el) || meta;
       openInReadingPane(freshMeta, el);
+
+      // Re-read expanded text after Facebook renders/fetches the full post body
+      if (clickedSeeMore) {
+        [180, 600].forEach((delay) => {
+          setTimeout(() => {
+            if (selectedCardEl !== el) return;
+            const expandedMeta = extractPostData(el);
+            if (expandedMeta && expandedMeta.fullText.length > freshMeta.fullText.length) {
+              openInReadingPane(expandedMeta, el);
+            }
+          }, delay);
+        });
+      }
     });
 
     el.prepend(chrome);
