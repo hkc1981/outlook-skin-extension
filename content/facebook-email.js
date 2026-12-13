@@ -86,101 +86,121 @@
     return readingPaneEl;
   }
 
-  function isPostLikeUnit(el) {
-    if (!el || isOwnUi(el)) return false;
-    const textLen = (el.innerText || '').trim().length;
-    if (textLen < 12 && !el.querySelector('img, video')) return false;
-    return Boolean(
-      el.querySelector(
-        'h2, h3, h4, div[role="button"], a[href*="/posts/"], a[href*="/groups/"], a[href*="/reel/"], [data-ad-comet-preview="message"]'
-      )
-    );
-  }
-
-  function findFeedListContainer(mainEl) {
-    // Path 1: explicit role="feed" with >= 2 post-like children
-    const feedEl = mainEl.querySelector('div[role="feed"]');
-    if (feedEl && feedEl.children.length >= 2) {
-      return feedEl;
-    }
-
-    // Path 2: modern Facebook hidden heading ("動態消息貼文" / "News Feed posts") sibling
-    for (const h3 of mainEl.querySelectorAll('h3')) {
-      if (isOwnUi(h3)) continue;
-      const txt = (h3.textContent || '').trim();
-      if (/^(動態消息貼文|動態消息|News Feed posts|Feed posts)$/i.test(txt)) {
-        let box = h3.nextElementSibling || h3.parentElement?.nextElementSibling;
-        // Descend single-child wrappers until we reach the actual list of posts
-        for (let d = 0; d < 4 && box && box.children.length === 1; d++) {
-          box = box.firstElementChild;
-        }
-        if (box && box.children.length >= 2) {
-          return box;
-        }
+  function findPostCardAncestor(anchorEl, mainEl) {
+    let cur = anchorEl;
+    let best = null;
+    for (let depth = 0; depth < 14 && cur && cur !== mainEl && cur !== document.body; depth++) {
+      if (isOwnUi(cur)) return null;
+      if (cur.matches('div[aria-posinset], div[data-pagelet^="FeedUnit"]')) {
+        return cur;
       }
-    }
-
-    // Path 3: Universal fallback — find the deepest container inside mainEl
-    // whose direct children include >= 2 distinct post cards (containing Like/Comment/Share buttons)
-    const anchors = mainEl.querySelectorAll(
-      'div[aria-posinset], [data-ad-comet-preview="message"], [data-ad-preview="message"], [aria-label="讚"], [aria-label="Like"], [aria-label="留言"], [aria-label="Leave a comment"]'
-    );
-    const parentHits = new Map();
-    anchors.forEach((anchor) => {
-      if (isOwnUi(anchor)) return;
-      let cur = anchor.parentElement;
-      const seenForAnchor = new Set();
-      for (let depth = 0; depth < 14 && cur && cur !== mainEl && cur !== document.body; depth++) {
-        if (cur.children.length >= 3 && !seenForAnchor.has(cur)) {
-          // Track which direct child of `cur` this anchor belongs to
-          let directChild = anchor;
-          while (directChild.parentElement && directChild.parentElement !== cur) {
-            directChild = directChild.parentElement;
-          }
-          let childSet = parentHits.get(cur);
-          if (!childSet) {
-            childSet = new Set();
-            parentHits.set(cur, childSet);
-          }
-          childSet.add(directChild);
-          seenForAnchor.add(cur);
-        }
-        cur = cur.parentElement;
+      if (cur.matches('div[role="article"]')) {
+        const parentArticle = cur.parentElement?.closest('div[role="article"]');
+        if (!parentArticle) return cur;
       }
-    });
-
-    let bestContainer = null;
-    let bestCount = 0;
-    for (const [container, childSet] of parentHits.entries()) {
-      if (childSet.size >= 2) {
-        // Prefer the deepest container (closest to individual posts) with multiple distinct post children
-        if (
-          !bestContainer ||
-          bestContainer.contains(container) ||
-          (childSet.size > bestCount && !container.contains(bestContainer))
-        ) {
-          bestContainer = container;
-          bestCount = childSet.size;
-        }
+      const rect = cur.getBoundingClientRect();
+      if (
+        rect.width >= 240 &&
+        rect.height >= 80 &&
+        cur.parentElement &&
+        cur.parentElement.children.length >= 2 &&
+        cur.parentElement.children.length <= 200
+      ) {
+        best = cur;
       }
+      cur = cur.parentElement;
     }
-    return bestContainer;
+    return best;
   }
 
   function findFeedPostElements() {
     const mainEl = document.querySelector('div[role="main"]') || document.body;
-    const feedList = findFeedListContainer(mainEl);
+    const candidates = new Set();
 
-    if (feedList) {
-      return Array.from(feedList.children).filter(isPostLikeUnit);
-    }
-
-    // Fallback if feedList hasn't hydrated >= 2 items yet
-    const fallback = [];
-    mainEl.querySelectorAll('div[aria-posinset], div[data-pagelet^="FeedUnit"]').forEach((el) => {
-      if (isPostLikeUnit(el)) fallback.push(el);
+    // 1. aria-posinset (most accurate post-level wrapper)
+    mainEl.querySelectorAll('div[aria-posinset]').forEach((el) => {
+      if (!isOwnUi(el)) candidates.add(el);
     });
-    return fallback;
+
+    // 2. top-level role="article" (skip inline comments which have "留言" / "Comment by" aria-label)
+    mainEl.querySelectorAll('div[role="article"]').forEach((el) => {
+      if (isOwnUi(el)) return;
+      const al = el.getAttribute('aria-label') || '';
+      if (/留言|Comment by|回覆|Reply by/i.test(al)) return;
+      if (el.parentElement && el.parentElement.closest('div[role="article"]')) return;
+      candidates.add(el);
+    });
+
+    // 3. data-pagelet^="FeedUnit"
+    mainEl.querySelectorAll('div[data-pagelet^="FeedUnit"]').forEach((el) => {
+      if (!isOwnUi(el)) candidates.add(el);
+    });
+
+    // 4. Direct children of div[role="feed"]
+    mainEl.querySelectorAll('div[role="feed"] > div').forEach((el) => {
+      if (!isOwnUi(el) && !el.querySelector('div[aria-posinset]') && (el.innerText || '').trim().length > 15) {
+        candidates.add(el);
+      }
+    });
+
+    // 5. Modern Facebook hidden heading ("動態消息貼文" / "News Feed posts") sibling container
+    mainEl.querySelectorAll('h3').forEach((h3) => {
+      if (isOwnUi(h3)) return;
+      const txt = (h3.textContent || '').trim();
+      if (/^(動態消息貼文|動態消息|News Feed posts|Feed posts)$/i.test(txt)) {
+        const listContainer = h3.nextElementSibling || h3.parentElement?.nextElementSibling;
+        if (listContainer) {
+          Array.from(listContainer.children).forEach((child) => {
+            if (!isOwnUi(child) && (child.innerText || '').trim().length > 15) {
+              candidates.add(child);
+            }
+          });
+        }
+      }
+    });
+
+    // 6. Action buttons & group post headers upward anchor
+    mainEl.querySelectorAll('div[role="button"], [data-ad-comet-preview="message"], [data-ad-preview="message"], h2 a[href*="/groups/"], h3 a[href*="/groups/"], h4 a[href*="/groups/"]').forEach((el) => {
+      if (isOwnUi(el)) return;
+      const label = (el.getAttribute('aria-label') || '').trim();
+      const txt = (el.textContent || '').trim();
+      const isAction =
+        el.tagName === 'A' ||
+        el.hasAttribute('data-ad-comet-preview') ||
+        el.hasAttribute('data-ad-preview') ||
+        /^(讚|已讚|Like|留言|留下留言|Comment|Leave a comment|撰寫留言|分享|Share)$/i.test(label) ||
+        label.includes('傳送這個給朋友') ||
+        /^(讚|Like|留言|Comment|分享|Share)$/i.test(txt);
+      if (isAction) {
+        const card = findPostCardAncestor(el, mainEl);
+        if (card) candidates.add(card);
+      }
+    });
+
+    // Deduplicate:
+    // - Never treat role="feed" or role="main" as a single post
+    // - Exclude huge feed-list wrappers that contain >= 3 distinct top-level posts
+    //   (never drop explicit aria-posinset / FeedUnit post cards!)
+    const arr = Array.from(candidates).filter(
+      (el) => el !== mainEl && el.getAttribute('role') !== 'feed'
+    );
+    const filtered = arr.filter((el) => {
+      if (el.matches('div[aria-posinset], div[data-pagelet^="FeedUnit"]')) return true;
+      let containedCount = 0;
+      for (const other of arr) {
+        if (other !== el && el.contains(other)) containedCount++;
+      }
+      if (containedCount >= 3) return false;
+      return true;
+    });
+
+    // Now drop any inner candidate that is already inside an outer post card
+    return filtered.filter((el) => {
+      for (const other of filtered) {
+        if (other !== el && other.contains(el)) return false;
+      }
+      return true;
+    });
   }
 
   function extractPostData(el) {
@@ -497,24 +517,16 @@
       }
     }
 
-    // 3. Check for Suggested Page / Suggested Group header buttons ("追蹤" / "Follow" / "加入" / "Join")
-    //    On modern Facebook, Suggested Pages no longer always show "Suggested for you" text —
-    //    they show a "追蹤" (Follow) or "加入" (Join) button right in the post header!
-    const cardTop = el.getBoundingClientRect().top;
-    const headerButtons = el.querySelectorAll('div[role="button"], span[role="button"], a[role="button"]');
-    for (const btn of headerButtons) {
+    // 3. Suggested Page / Suggested Group button directly inside post title heading (h2/h3/h4)
+    for (const btn of el.querySelectorAll('h2 [role="button"], h3 [role="button"], h4 [role="button"]')) {
       if (isOwnUi(btn)) continue;
       const txt = (btn.textContent || '').trim();
-      if (/^(追蹤|Follow|加入|Join|加入社團|Join group)$/i.test(txt)) {
-        const btnTop = btn.getBoundingClientRect().top;
-        // Only match buttons in the top header area of the post card (or inside h2/h3/h4)
-        if (btn.closest('h2, h3, h4') || (cardTop > 0 && btnTop - cardTop <= 140)) {
-          return true;
-        }
+      if (/^(追蹤|Follow|加入|Join)$/i.test(txt)) {
+        return true;
       }
     }
 
-    // 4. Check SVG/Canvas "Sponsored" / "贊助" label
+    // 3. Check SVG/Canvas "Sponsored" / "贊助" label
     const ariaSponsored = el.querySelector(
       'svg[aria-label="贊助"], svg[aria-label="Sponsored"], canvas[aria-label="贊助"], canvas[aria-label="Sponsored"]'
     );
