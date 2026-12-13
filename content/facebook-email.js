@@ -4,7 +4,6 @@
   if (!location.hostname.includes('facebook.com')) return;
   if (window !== window.top) return;
 
-  const PROCESSED_ATTR = 'data-ol-fb-wrapped';
   const AVATAR_COLORS = ['#0f6cbd', '#038387', '#498205', '#8764b8', '#c239b3', '#ca5010', '#004e8c'];
   const SUBJECT_PREFIXES = ['', 'RE: ', 'FW: ', '[專案更新] ', '[團隊同步] ', '[內部通知] '];
 
@@ -86,170 +85,235 @@
     return readingPaneEl;
   }
 
-  function isCommentArticle(el) {
-    if (!el || !el.matches('div[role="article"]')) return false;
-    const al = el.getAttribute('aria-label') || '';
-    return /留言|Comment by|回覆|Reply by/i.test(al);
+  // Locate the exact Facebook Feed List container whose direct children are individual feed units
+  // (Friend posts, Group posts, Fan Page posts, Suggested Pages carousels, Reels, Ads, etc.)
+  function findFeedListContainer(mainEl) {
+    // 1. Explicit role="feed" (used on Group pages / Fan Page feeds)
+    const explicitFeed = mainEl.querySelector('div[role="feed"]');
+    if (explicitFeed && explicitFeed.children.length >= 2) {
+      return explicitFeed;
+    }
+
+    // 2. Modern Home Feed: an <h3> sibling sits right before the feed list container
+    //    (e.g. parent.children = [<h3>, <div>, <div feedList>])
+    for (const h3 of mainEl.querySelectorAll('h3')) {
+      if (isOwnUi(h3) || h3.closest('div[role="region"]')) continue;
+      const parent = h3.parentElement;
+      if (!parent) continue;
+      for (const sibling of Array.from(parent.children)) {
+        if (sibling === h3 || sibling.tagName !== 'DIV') continue;
+        // Check if this sibling is a list of feed units (has >= 3 children and contains h4 or virtualized units)
+        if (
+          sibling.children.length >= 3 &&
+          (sibling.querySelector('h4, [data-virtualized], [data-ad-comet-preview="message"], div[role="region"][aria-label*="Suggested"], div[role="grid"][aria-label*="Reels"]'))
+        ) {
+          return sibling;
+        }
+      }
+    }
+
+    // 3. Universal structural fallback: walk up from all <h4> post headings inside mainEl
+    //    and find the deepest container whose direct children hold >= 2 distinct <h4> units.
+    const headings = Array.from(mainEl.querySelectorAll('h4')).filter(
+      (h) => !isOwnUi(h) && !h.closest('div[role="region"][aria-label*="Create"]')
+    );
+    if (headings.length >= 2) {
+      const containerMap = new Map();
+      for (const h4 of headings) {
+        let cur = h4.parentElement;
+        const seen = new Set();
+        for (let depth = 0; depth < 18 && cur && cur !== mainEl && cur !== document.body; depth++) {
+          if (cur.children.length >= 2 && !seen.has(cur)) {
+            let directChild = h4;
+            while (directChild.parentElement && directChild.parentElement !== cur) {
+              directChild = directChild.parentElement;
+            }
+            let set = containerMap.get(cur);
+            if (!set) {
+              set = new Set();
+              containerMap.set(cur, set);
+            }
+            set.add(directChild);
+            seen.add(cur);
+          }
+          cur = cur.parentElement;
+        }
+      }
+
+      let best = null;
+      for (const [container, childSet] of containerMap.entries()) {
+        if (childSet.size >= 2) {
+          if (!best || best.contains(container)) {
+            best = container;
+          }
+        }
+      }
+      if (best) return best;
+    }
+
+    return null;
   }
 
-  function isMultiPostWrapper(el) {
-    if (!el) return true;
-    if (el.getAttribute('role') === 'main' || el.getAttribute('role') === 'feed') return true;
-    if (el.querySelectorAll('div[aria-posinset]').length >= 2) return true;
-    if (el.querySelectorAll('[data-ad-comet-preview="message"]').length >= 3) return true;
+  function isSkeletonOrEmptyUnit(unit) {
+    if (!unit || isOwnUi(unit)) return true;
+    if (unit.children.length === 0) return true;
+    // Offscreen virtualized placeholder
+    if (unit.querySelector(':scope > [data-virtualized="true"], [data-virtualized="true"]') && !unit.querySelector('h4, img, video, [role="region"], [role="grid"]')) {
+      return true;
+    }
+    // Loading skeleton
+    if (unit.querySelector('[role="status"]') && !unit.querySelector('h4, [data-ad-comet-preview="message"]')) {
+      return true;
+    }
+    const textLen = (unit.innerText || '').trim().length;
+    if (textLen < 4 && !unit.querySelector('img, video, [role="region"], [role="grid"]')) {
+      return true;
+    }
     return false;
   }
 
-  function findPostCardAncestor(anchorEl, mainEl) {
-    let cur = anchorEl;
-    let best = null;
-    for (let depth = 0; depth < 14 && cur && cur !== mainEl && cur !== document.body; depth++) {
-      if (isOwnUi(cur) || isMultiPostWrapper(cur)) break;
-      if (cur.matches('div[aria-posinset], div[data-pagelet^="FeedUnit"]')) {
-        return cur;
-      }
-      if (cur.matches('div[role="article"]') && !isCommentArticle(cur)) {
-        const parentArticle = cur.parentElement?.closest('div[role="article"]');
-        if (!parentArticle || isCommentArticle(parentArticle)) return cur;
-      }
-      const rect = cur.getBoundingClientRect();
+  function getVisibleText(node) {
+    if (!node) return '';
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    let result = '';
+    let textNode;
+    while ((textNode = walker.nextNode())) {
+      const val = textNode.nodeValue;
+      if (!val || !val.trim()) continue;
+      const parent = textNode.parentElement;
+      if (!parent) continue;
+      const style = window.getComputedStyle(parent);
       if (
-        rect.width >= 240 &&
-        rect.height >= 80 &&
-        cur.parentElement &&
-        cur.parentElement.children.length >= 2 &&
-        cur.parentElement.children.length <= 200
+        style.display === 'none' ||
+        style.visibility === 'hidden' ||
+        style.opacity === '0' ||
+        parseFloat(style.fontSize) === 0
       ) {
-        best = cur;
+        continue;
       }
-      cur = cur.parentElement;
+      const rect = parent.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+      result += val;
     }
-    return best;
+    return result.replace(/\s+/g, '').trim();
   }
 
-  function findFeedPostElements() {
-    const mainEl = document.querySelector('div[role="main"]') || document.body;
-    const candidates = new Set();
+  function isAdOrSuggestedOrReel(unit) {
+    // 1. Direct ad links, Reels links, Reels grids, or Suggested carousels
+    if (
+      unit.querySelector(
+        [
+          'a[href*="/ads/about"]',
+          'a[href*="ads/preferences"]',
+          'a[href*="ad_id="]',
+          'a[href*="/reel/"]',
+          'a[href*="/reels/"]',
+          'div[role="region"][aria-label*="Suggested"]',
+          'div[role="region"][aria-label*="推薦"]',
+          'div[role="grid"][aria-label*="Reels"]',
+          'div[role="grid"][aria-label*="連續短片"]',
+          '[aria-label="贊助"]',
+          '[aria-label="Sponsored"]',
+          '[aria-label*="Reels"]',
+          '[aria-label*="連續短片"]'
+        ].join(', ')
+      )
+    ) {
+      return true;
+    }
 
-    // 1. aria-posinset (most accurate post-level wrapper)
-    mainEl.querySelectorAll('div[aria-posinset]').forEach((el) => {
-      if (!isOwnUi(el)) candidates.add(el);
-    });
-
-    // 2. top-level role="article" (skip inline comments which have "留言" / "Comment by" aria-label)
-    mainEl.querySelectorAll('div[role="article"]').forEach((el) => {
-      if (isOwnUi(el)) return;
-      const al = el.getAttribute('aria-label') || '';
-      if (/留言|Comment by|回覆|Reply by/i.test(al)) return;
-      if (el.parentElement && el.parentElement.closest('div[role="article"]')) return;
-      candidates.add(el);
-    });
-
-    // 3. data-pagelet^="FeedUnit"
-    mainEl.querySelectorAll('div[data-pagelet^="FeedUnit"]').forEach((el) => {
-      if (!isOwnUi(el)) candidates.add(el);
-    });
-
-    // 4. Direct children of div[role="feed"]
-    mainEl.querySelectorAll('div[role="feed"] > div').forEach((el) => {
-      if (!isOwnUi(el) && !el.querySelector('div[aria-posinset]') && (el.innerText || '').trim().length > 15) {
-        candidates.add(el);
+    // 2. Unfollowed Page / Suggested Group button directly inside post heading (h2/h3/h4)
+    for (const btn of unit.querySelectorAll('h2 [role="button"], h3 [role="button"], h4 [role="button"]')) {
+      if (isOwnUi(btn)) continue;
+      const txt = (btn.textContent || '').trim();
+      if (/^(追蹤|Follow|加入|Join|加入社團|Join group)$/i.test(txt)) {
+        return true;
       }
-    });
+    }
 
-    // 5. Modern Facebook hidden heading ("動態消息貼文" / "News Feed posts") sibling container
-    mainEl.querySelectorAll('h3').forEach((h3) => {
-      if (isOwnUi(h3)) return;
-      const txt = (h3.textContent || '').trim();
-      if (/^(動態消息貼文|動態消息|News Feed posts|Feed posts)$/i.test(txt)) {
-        const listContainer = h3.nextElementSibling || h3.parentElement?.nextElementSibling;
-        if (listContainer) {
-          Array.from(listContainer.children).forEach((child) => {
-            if (!isOwnUi(child) && (child.innerText || '').trim().length > 15) {
-              candidates.add(child);
-            }
-          });
+    // 3. Exact header/footer signals for Suggested posts, Sponsored ads, Reels, People you may know
+    const adOrSuggestedRegex =
+      /^(贊助|贊助內容|Sponsored|Paid partnership|為你推薦|為您推薦|向你推薦|推薦貼文|建議貼文|推薦社團|推薦給你的粉絲專頁|你可能認識的朋友|Reels|連續短片|短片|Reels 與短片|Reels 與短影片|Suggested for you|Suggested post|Suggested groups|Suggested pages|Suggested Pages for you|People you may know|Reels and short videos|Are you interested in this post\?|你對這則貼文感興趣嗎？|为你推荐|推荐小组|你可能认识的人)$/i;
+
+    const nodes = unit.querySelectorAll('span, a[role="link"], div[dir="auto"]');
+    let checked = 0;
+    for (const node of nodes) {
+      if (isOwnUi(node)) continue;
+      if (++checked > 80) break;
+
+      const raw = (node.textContent || '').trim();
+      if (!raw || raw.length > 80) continue;
+
+      if (adOrSuggestedRegex.test(raw)) {
+        return true;
+      }
+
+      // Defeat Facebook's obfuscated hidden-span "S p o n s o r e d" / "贊 助"
+      if (
+        node.children.length >= 2 &&
+        (/[贊助]/.test(raw) || (/[S]/i.test(raw) && /[p]/i.test(raw) && /[d]/i.test(raw)))
+      ) {
+        const vis = getVisibleText(node);
+        if (/^(贊助|贊助內容|Sponsored)$/i.test(vis)) {
+          return true;
         }
       }
-    });
+    }
 
-    // 6. Action buttons & group post headers upward anchor
-    mainEl.querySelectorAll('div[role="button"], [data-ad-comet-preview="message"], [data-ad-preview="message"], h2 a[href*="/groups/"], h3 a[href*="/groups/"], h4 a[href*="/groups/"]').forEach((el) => {
-      if (isOwnUi(el)) return;
-      const label = (el.getAttribute('aria-label') || '').trim();
-      const txt = (el.textContent || '').trim();
-      const isAction =
-        el.tagName === 'A' ||
-        el.hasAttribute('data-ad-comet-preview') ||
-        el.hasAttribute('data-ad-preview') ||
-        /^(讚|已讚|Like|留言|留下留言|Comment|Leave a comment|撰寫留言|分享|Share)$/i.test(label) ||
-        label.includes('傳送這個給朋友') ||
-        /^(讚|Like|留言|Comment|分享|Share)$/i.test(txt);
-      if (isAction) {
-        const card = findPostCardAncestor(el, mainEl);
-        if (card) candidates.add(card);
-      }
-    });
-
-    // Deduplicate:
-    // - Never treat role="feed" or role="main" as a single post
-    // - Exclude huge feed-list wrappers that contain >= 3 distinct top-level posts
-    //   (never drop explicit aria-posinset / FeedUnit post cards!)
-    const arr = Array.from(candidates).filter(
-      (el) => el !== mainEl && el.getAttribute('role') !== 'feed'
-    );
-    const filtered = arr.filter((el) => {
-      if (el.matches('div[aria-posinset], div[data-pagelet^="FeedUnit"]')) return true;
-      let containedCount = 0;
-      for (const other of arr) {
-        if (other !== el && el.contains(other)) containedCount++;
-      }
-      if (containedCount >= 3) return false;
+    // 4. SVG/Canvas Sponsored labels
+    if (
+      unit.querySelector(
+        'svg[aria-label="贊助"], svg[aria-label="Sponsored"], canvas[aria-label="贊助"], canvas[aria-label="Sponsored"]'
+      )
+    ) {
       return true;
-    });
+    }
 
-    // Now drop any inner candidate that is already inside an outer post card
-    return filtered.filter((el) => {
-      for (const other of filtered) {
-        if (other !== el && other.contains(el)) return false;
-      }
-      return true;
-    });
+    return false;
   }
 
   function extractPostData(el) {
-    const uiNoise = /^(讚|留言|分享|傳送|追蹤|顯示更多|查看更多|查看翻譯|贊助|Sponsored|所有心情：|撰寫留言|最相關|最新|全部留言|Like|Comment|Share|Send|Follow|See more|Top comments|All comments|Facebook|·|•)$/i;
+    const uiNoise = /^(讚|已讚|留言|分享|傳送|追蹤|顯示更多|查看更多|查看翻譯|贊助|Sponsored|所有心情：|撰寫留言|最相關|最新|全部留言|Like|Comment|Share|Send|Follow|See more|See translation|Top comments|All comments|Write a comment…|Facebook|·|•)$/i;
 
+    // 1. Sender name (handles both Friend/Page posts AND Group posts with Group Name + Author)
     let sender = '';
-    const senderSelectors = [
-      'h2 a strong',
-      'h3 a strong',
-      'h4 a strong',
-      'h2 strong',
-      'h3 strong',
-      'h4 strong',
-      'h2 a',
-      'h3 a',
-      'h4 a',
-      'a[role="link"] strong span',
-      'a[role="link"] strong',
-      'strong'
-    ];
-    for (const sel of senderSelectors) {
-      const node = el.querySelector(sel);
-      if (node && !isOwnUi(node)) {
-        const t = (node.textContent || '').trim();
-        if (t && t.length >= 2 && t.length <= 60 && !uiNoise.test(t)) {
-          sender = t;
-          break;
+    const h4 = el.querySelector('h4, h3, h2');
+    if (h4 && !isOwnUi(h4)) {
+      const groupLink = h4.querySelector('a[href*="/groups/"]');
+      if (groupLink) {
+        const groupName = (groupLink.textContent || '').trim();
+        // Look for the post author link right below the group heading
+        const authorLink = el.querySelector('a[href*="/groups/"][href*="/user/"], a[role="link"] strong');
+        const authorName = authorLink && authorLink !== groupLink ? (authorLink.textContent || '').trim() : '';
+        sender = authorName && authorName !== groupName ? `${groupName} · ${authorName}` : groupName;
+      } else {
+        const primaryLink = h4.querySelector('a, strong');
+        sender = ((primaryLink || h4).textContent || '').trim();
+      }
+    }
+
+    if (!sender) {
+      for (const sel of ['a[role="link"] strong span', 'a[role="link"] strong', 'strong']) {
+        const node = el.querySelector(sel);
+        if (node && !isOwnUi(node)) {
+          const t = (node.textContent || '').trim();
+          if (t && t.length >= 2 && t.length <= 60 && !uiNoise.test(t)) {
+            sender = t;
+            break;
+          }
         }
       }
     }
 
+    // 2. Body text paragraphs (skip inline comment articles!)
     const seenTexts = new Set();
     const paragraphs = [];
     el.querySelectorAll('[data-ad-comet-preview="message"], [data-ad-preview="message"], div[dir="auto"], span[dir="auto"]').forEach((node) => {
       if (isOwnUi(node) || node.closest('h2, h3, h4')) return;
+      const commentArt = node.closest('div[role="article"]');
+      if (commentArt && /留言|Comment by|回覆|Reply by/i.test(commentArt.getAttribute('aria-label') || '')) {
+        return;
+      }
       const t = (node.innerText || node.textContent || '').trim();
       if (!t || t.length < 2 || t === sender || uiNoise.test(t)) return;
       if (seenTexts.has(t)) return;
@@ -281,10 +345,15 @@
     const fullText = paragraphs.join('\n\n').trim();
     const firstLine = (paragraphs[0] || '').replace(/\s+/g, ' ').trim();
 
+    // 3. Images (skip avatars, emojis, and images inside comments)
     const images = [];
     const imgSet = new Set();
     el.querySelectorAll('img').forEach((img) => {
       if (isOwnUi(img)) return;
+      const commentArt = img.closest('div[role="article"]');
+      if (commentArt && /留言|Comment by|回覆|Reply by/i.test(commentArt.getAttribute('aria-label') || '')) {
+        return;
+      }
       const src = img.getAttribute('src') || '';
       if (!src || src.startsWith('data:') || src.includes('emoji.php') || src.includes('rsrc.php')) return;
       const rect = img.getBoundingClientRect();
@@ -301,12 +370,14 @@
     const hasVideo = Boolean(el.querySelector('video'));
     if (!firstLine && images.length === 0 && !hasVideo) return null;
 
+    // 4. Permalink
     let permalink = '';
     const linkEl = el.querySelector(
-      'a[href*="/posts/"], a[href*="/videos/"], a[href*="/permalink/"], a[href*="story_fbid"], a[href*="/reel/"], a[href*="/photo"]'
+      'a[href*="/posts/"], a[href*="/videos/"], a[href*="/permalink/"], a[href*="story_fbid"], a[href*="/photo"]'
     );
     if (linkEl) permalink = linkEl.href || '';
 
+    // 5. Timestamp
     let timeText = '';
     for (const node of el.querySelectorAll('a[role="link"] span, abbr')) {
       if (isOwnUi(node)) continue;
@@ -314,7 +385,7 @@
       if (
         t &&
         t.length <= 18 &&
-        /^(\d+\s*(分鐘|小時|天|週|秒|m|h|d|w)|剛剛|昨天|上午|下午|\d+月\d+日)/i.test(t)
+        /^(\d+\s*(分鐘|小時|天|週|秒|m|h|d|w)|剛剛|昨天|Yesterday|Just now|上午|下午|\d+月\d+日)/i.test(t)
       ) {
         timeText = t;
         break;
@@ -465,106 +536,29 @@
     }
   }
 
-  function getVisibleText(node) {
-    if (!node) return '';
-    // Walk leaf text nodes and skip hidden decoy spans Facebook uses for "Sponsored" / "贊助"
-    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-    let result = '';
-    let textNode;
-    while ((textNode = walker.nextNode())) {
-      const val = textNode.nodeValue;
-      if (!val || !val.trim()) continue;
-      const parent = textNode.parentElement;
-      if (!parent) continue;
-      const style = window.getComputedStyle(parent);
-      if (
-        style.display === 'none' ||
-        style.visibility === 'hidden' ||
-        style.opacity === '0' ||
-        parseFloat(style.fontSize) === 0
-      ) {
-        continue;
-      }
-      const rect = parent.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) continue;
-      result += val;
-    }
-    return result.replace(/\s+/g, '').trim();
-  }
+  function processFeedUnit(unit) {
+    if (isSkeletonOrEmptyUnit(unit)) return;
 
-  function isSponsoredPost(el) {
-    // 1. Direct ad links, Reels links, or explicit aria-labels
-    if (
-      el.querySelector(
-        'a[href*="/ads/about"], a[href*="ads/preferences"], a[href*="ad_id="], a[href*="/reel/"], a[href*="/reels/"], [aria-label="贊助"], [aria-label="Sponsored"], [aria-label*="Reels"], [aria-label*="連續短片"]'
-      )
-    ) {
-      return true;
-    }
+    // Already hidden as ad/suggested/reel
+    if (unit.classList.contains('ol-fb-ad-hidden')) return;
 
-    // 2. Check header links / subtitle spans for Sponsored ads, Reels, AND Suggested pages/groups
-    const adOrSuggestedRegex =
-      /^(贊助|贊助內容|Sponsored|Paid partnership|為你推薦|為您推薦|向你推薦|推薦貼文|建議貼文|推薦社團|你可能認識的朋友|Reels|連續短片|短片|Reels 與短片|Reels 與短影片|Suggested for you|Suggested post|Suggested groups|Suggested pages|People you may know|Reels and short videos|为你推荐|推荐小组|你可能认识的人)$/i;
-
-    const headerCandidates = el.querySelectorAll('a[role="link"], span, div[dir="auto"]');
-    let checked = 0;
-    for (const node of headerCandidates) {
-      if (isOwnUi(node)) continue;
-      if (++checked > 60) break;
-
-      const raw = (node.textContent || '').trim();
-      if (!raw || raw.length > 80) continue;
-
-      if (adOrSuggestedRegex.test(raw)) {
-        return true;
-      }
-
-      // Only run expensive computed-style reconstruction if node contains obfuscated letters
-      if (
-        node.children.length >= 2 &&
-        (/[贊助]/.test(raw) || (/[S]/i.test(raw) && /[p]/i.test(raw) && /[d]/i.test(raw)))
-      ) {
-        const vis = getVisibleText(node);
-        if (/^(贊助|贊助內容|Sponsored)$/i.test(vis)) {
-          return true;
-        }
-      }
-    }
-
-    // 3. Suggested Page / Suggested Group button directly inside post title heading (h2/h3/h4)
-    for (const btn of el.querySelectorAll('h2 [role="button"], h3 [role="button"], h4 [role="button"]')) {
-      if (isOwnUi(btn)) continue;
-      const txt = (btn.textContent || '').trim();
-      if (/^(追蹤|Follow|加入|Join)$/i.test(txt)) {
-        return true;
-      }
-    }
-
-    // 3. Check SVG/Canvas "Sponsored" / "贊助" label
-    const ariaSponsored = el.querySelector(
-      'svg[aria-label="贊助"], svg[aria-label="Sponsored"], canvas[aria-label="贊助"], canvas[aria-label="Sponsored"]'
-    );
-    if (ariaSponsored) return true;
-
-    return false;
-  }
-
-  function wrapPostCard(el) {
-    if (el.hasAttribute(PROCESSED_ATTR)) return;
-    if (isMultiPostWrapper(el)) return;
-
-    if (isSponsoredPost(el)) {
-      el.setAttribute(PROCESSED_ATTR, 'ad');
-      el.classList.add('ol-fb-ad-hidden');
+    // Check ad / suggested / reels first (even on re-hydrated units)
+    if (isAdOrSuggestedOrReel(unit)) {
+      unit.classList.remove('ol-fb-email-card');
+      const existingChrome = unit.querySelector(':scope > .ol-fb-mail-chrome');
+      if (existingChrome) existingChrome.remove();
+      unit.classList.add('ol-fb-ad-hidden');
       return;
     }
 
-    const meta = extractPostData(el);
+    // Already wrapped and chrome still present (handles Facebook virtualizer re-hydration!)
+    if (unit.querySelector(':scope > .ol-fb-mail-chrome')) return;
+
+    const meta = extractPostData(unit);
     if (!meta) return;
 
-    el.setAttribute(PROCESSED_ATTR, '1');
-    el.classList.add('ol-fb-email-card');
-    if (meta.unread) el.classList.add('ol-is-unread');
+    unit.classList.add('ol-fb-email-card');
+    if (meta.unread) unit.classList.add('ol-is-unread');
 
     const hasAttach = meta.images.length > 0 || meta.hasVideo;
     const chrome = document.createElement('div');
@@ -592,13 +586,13 @@
       e.stopPropagation();
 
       if (selectedCardEl) selectedCardEl.classList.remove('ol-is-selected');
-      selectedCardEl = el;
-      el.classList.remove('ol-is-unread');
-      el.classList.add('ol-is-selected');
+      selectedCardEl = unit;
+      unit.classList.remove('ol-is-unread');
+      unit.classList.add('ol-is-selected');
 
       // Auto-click Facebook's native "See more" / "顯示更多" button so the Reading Pane shows full text
       let clickedSeeMore = false;
-      el.querySelectorAll('div[role="button"], span[role="button"]').forEach((btn) => {
+      unit.querySelectorAll('div[role="button"], span[role="button"]').forEach((btn) => {
         if (isOwnUi(btn)) return;
         const t = (btn.textContent || '').trim();
         if (/^(See more|顯示更多|查看更多|展開更多)$/i.test(t)) {
@@ -609,24 +603,23 @@
         }
       });
 
-      const freshMeta = extractPostData(el) || meta;
-      openInReadingPane(freshMeta, el);
+      const freshMeta = extractPostData(unit) || meta;
+      openInReadingPane(freshMeta, unit);
 
-      // Re-read expanded text after Facebook renders/fetches the full post body
       if (clickedSeeMore) {
         [180, 600].forEach((delay) => {
           setTimeout(() => {
-            if (selectedCardEl !== el) return;
-            const expandedMeta = extractPostData(el);
+            if (selectedCardEl !== unit) return;
+            const expandedMeta = extractPostData(unit);
             if (expandedMeta && expandedMeta.fullText.length > freshMeta.fullText.length) {
-              openInReadingPane(expandedMeta, el);
+              openInReadingPane(expandedMeta, unit);
             }
           }, delay);
         });
       }
     });
 
-    el.prepend(chrome);
+    unit.prepend(chrome);
   }
 
   function scanFacebookFeed() {
@@ -634,8 +627,11 @@
     alignMainContainer();
     ensureReadingPane();
 
-    const posts = findFeedPostElements();
-    posts.forEach(wrapPostCard);
+    const mainEl = document.querySelector('div[role="main"]') || document.body;
+    const feedList = findFeedListContainer(mainEl);
+    if (!feedList) return;
+
+    Array.from(feedList.children).forEach(processFeedUnit);
   }
 
   let scanTimer = null;
@@ -658,7 +654,7 @@
       if (document.documentElement.dataset.outlookify === 'on') {
         scanFacebookFeed();
       }
-    }, 1800);
+    }, 1500);
   }
 
   if (document.readyState === 'loading') {

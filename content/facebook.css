@@ -39,6 +39,9 @@ html[data-outlookify="on"][data-outlookify-site="facebook"] div[data-pagelet="Le
 html[data-outlookify="on"][data-outlookify-site="facebook"] div[data-pagelet="RightRail"],
 html[data-outlookify="on"][data-outlookify-site="facebook"] div[aria-label="限時動態"],
 html[data-outlookify="on"][data-outlookify-site="facebook"] div[aria-label="Stories"],
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-fb-ads="hide"] div[role="region"][aria-label*="Suggested"],
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-fb-ads="hide"] div[role="region"][aria-label*="推薦"],
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-fb-ads="hide"] div[role="grid"][aria-label*="Reels"],
 html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-fb-ads="hide"] div[aria-label*="Reels"],
 html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-fb-ads="hide"] div[aria-label*="連續短片"] {
   display: none !important;
