@@ -23,7 +23,25 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeHttpsUrl(rawUrl, requiredDomainSuffix) {
+    if (!rawUrl) return '';
+    try {
+      const parsed = new URL(rawUrl, location.origin);
+      if (parsed.protocol !== 'https:') return '';
+      if (requiredDomainSuffix) {
+        const host = parsed.hostname.toLowerCase();
+        if (host !== requiredDomainSuffix && !host.endsWith(`.${requiredDomainSuffix}`)) {
+          return '';
+        }
+      }
+      return parsed.href;
+    } catch (_) {
+      return '';
+    }
   }
 
   function makeCorpEmail(name) {
@@ -354,8 +372,8 @@
       if (commentArt && /留言|Comment by|回覆|Reply by/i.test(commentArt.getAttribute('aria-label') || '')) {
         return;
       }
-      const src = img.getAttribute('src') || '';
-      if (!src || src.startsWith('data:') || src.includes('emoji.php') || src.includes('rsrc.php')) return;
+      const src = safeHttpsUrl(img.getAttribute('src') || '');
+      if (!src || src.includes('emoji.php') || src.includes('rsrc.php')) return;
       const rect = img.getBoundingClientRect();
       const w = img.naturalWidth || img.width || rect.width || 0;
       const h = img.naturalHeight || img.height || rect.height || 0;
@@ -370,12 +388,12 @@
     const hasVideo = Boolean(el.querySelector('video'));
     if (!firstLine && images.length === 0 && !hasVideo) return null;
 
-    // 4. Permalink
+    // 4. Permalink (strictly validate https://*.facebook.com)
     let permalink = '';
     const linkEl = el.querySelector(
       'a[href*="/posts/"], a[href*="/videos/"], a[href*="/permalink/"], a[href*="story_fbid"], a[href*="/photo"]'
     );
-    if (linkEl) permalink = linkEl.href || '';
+    if (linkEl) permalink = safeHttpsUrl(linkEl.href || '', 'facebook.com');
 
     // 5. Timestamp
     let timeText = '';

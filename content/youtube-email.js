@@ -24,7 +24,21 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeYoutubeHref(rawHref) {
+    if (!rawHref) return '';
+    try {
+      const parsed = new URL(rawHref, location.origin);
+      if (parsed.protocol !== 'https:') return '';
+      const host = parsed.hostname.toLowerCase();
+      if (host !== 'youtube.com' && !host.endsWith('.youtube.com')) return '';
+      return parsed.pathname + parsed.search + parsed.hash;
+    } catch (_) {
+      return '';
+    }
   }
 
   function makeCorpEmail(name) {
@@ -43,11 +57,14 @@
     if (!href) return '';
     try {
       const url = new URL(href, location.origin);
+      let candidate = '';
       if (url.pathname === '/watch') {
-        return url.searchParams.get('v') || '';
+        candidate = url.searchParams.get('v') || '';
+      } else {
+        const shortsMatch = url.pathname.match(/^\/shorts\/([a-zA-Z0-9_-]+)/);
+        if (shortsMatch) candidate = shortsMatch[1];
       }
-      const shortsMatch = url.pathname.match(/^\/shorts\/([a-zA-Z0-9_-]+)/);
-      if (shortsMatch) return shortsMatch[1];
+      return /^[a-zA-Z0-9_-]{6,20}$/.test(candidate) ? candidate : '';
     } catch (_) {}
     return '';
   }
@@ -67,7 +84,7 @@
       item.querySelector('a#thumbnail') ||
       item.querySelector('a[href*="/watch"], a[href*="/shorts/"]');
 
-    const href = linkEl?.getAttribute('href') || '';
+    const href = safeYoutubeHref(linkEl?.getAttribute('href') || '');
     const videoId = extractVideoId(href);
 
     const channelEl =

@@ -25,37 +25,47 @@
 
   // If this is our embedded YouTube Reading Pane player iframe, keep it minimal (player-only)
   // and block autoplay until the user explicitly clicks or presses a key inside the player.
-  if (window !== window.top && SITE === 'youtube' && location.search.includes('ol_player=1')) {
-    document.documentElement.dataset.outlookifyPlayerFrame = 'on';
+  // Verify same-origin parent so third-party embeds cannot trigger this mode.
+  if (window !== window.top && SITE === 'youtube') {
+    let isSameOriginParent = false;
+    try {
+      isSameOriginParent = window.top.location.origin === location.origin;
+    } catch (_) {
+      isSameOriginParent = false;
+    }
+    if (isSameOriginParent && new URLSearchParams(location.search).get('ol_player') === '1') {
+      document.documentElement.dataset.outlookifyPlayerFrame = 'on';
 
-    let userInteracted = false;
-    const markInteracted = () => {
-      userInteracted = true;
-    };
-    window.addEventListener('pointerdown', markInteracted, true);
-    window.addEventListener('keydown', markInteracted, true);
+      let userInteracted = false;
+      const markInteracted = () => {
+        userInteracted = true;
+      };
+      window.addEventListener('pointerdown', markInteracted, true);
+      window.addEventListener('keydown', markInteracted, true);
 
-    const guardVideo = (video) => {
-      if (!video || video.dataset.olNoAutoplay) return;
-      video.dataset.olNoAutoplay = '1';
-      video.autoplay = false;
-      if (!userInteracted && !video.paused) {
-        try { video.pause(); } catch (_) {}
-      }
-      video.addEventListener('play', () => {
-        if (!userInteracted) {
+      const guardVideo = (video) => {
+        if (!video || video.dataset.olNoAutoplay) return;
+        video.dataset.olNoAutoplay = '1';
+        video.autoplay = false;
+        if (!userInteracted && !video.paused) {
           try { video.pause(); } catch (_) {}
         }
-      });
-    };
+        video.addEventListener('play', () => {
+          if (!userInteracted) {
+            try { video.pause(); } catch (_) {}
+          }
+        });
+      };
 
-    const scanVideos = () => {
-      document.querySelectorAll('video').forEach(guardVideo);
-    };
+      const scanVideos = () => {
+        document.querySelectorAll('video').forEach(guardVideo);
+      };
 
-    const vidObserver = new MutationObserver(scanVideos);
-    vidObserver.observe(document.documentElement, { childList: true, subtree: true });
-    document.addEventListener('DOMContentLoaded', scanVideos);
+      const vidObserver = new MutationObserver(scanVideos);
+      vidObserver.observe(document.documentElement, { childList: true, subtree: true });
+      document.addEventListener('DOMContentLoaded', scanVideos);
+      return;
+    }
     return;
   }
   if (window !== window.top) return;
@@ -528,12 +538,6 @@
         location.href = `/results?search_query=${encodeURIComponent(q)}`;
       } else if (SITE === 'facebook') {
         location.href = `/search/top/?q=${encodeURIComponent(q)}`;
-      } else if (SITE === 'x') {
-        location.href = `/search?q=${encodeURIComponent(q)}`;
-      } else if (SITE === 'instagram') {
-        location.href = `/explore/tags/${encodeURIComponent(q.replace(/^#/, ''))}/`;
-      } else if (SITE === 'threads') {
-        location.href = `/search?q=${encodeURIComponent(q)}`;
       }
     });
 
@@ -543,7 +547,7 @@
         if (currentSettings.bossMode) {
           chrome.storage.sync.set({ bossMode: false });
         }
-        if (href) {
+        if (href && href.startsWith('/')) {
           location.href = href;
         }
       });
