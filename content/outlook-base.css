@@ -1233,3 +1233,28 @@ body.ol-is-resizing {
 body.ol-is-resizing iframe {
   pointer-events: none !important;
 }
+
+/* Instant Hover Tooltip on Far-Left Platform Rail Icons */
+html[data-outlookify="on"] .ol-rail-item[data-tooltip]:hover::after {
+  content: attr(data-tooltip) !important;
+  position: absolute !important;
+  left: 48px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  background: #242424 !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 4px 10px !important;
+  border-radius: 4px !important;
+  white-space: nowrap !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22) !important;
+  pointer-events: none !important;
+  z-index: 2147483010 !important;
+}
+
+html[data-outlookify="on"][data-outlookify-theme="dark"] .ol-rail-item[data-tooltip]:hover::after {
+  background: #383838 !important;
+  border: 1px solid #4d4d4d !important;
+  color: #ffffff !important;
+}

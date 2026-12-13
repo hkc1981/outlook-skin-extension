@@ -391,19 +391,19 @@
       </div>
 
       <aside class="ol-rail" aria-label="應用程式切換">
-        <a class="ol-rail-item ${SITE === 'facebook' ? 'is-active' : ''}" href="https://www.facebook.com/" title="郵件">
+        <a class="ol-rail-item ${SITE === 'facebook' ? 'is-active' : ''}" href="https://www.facebook.com/" title="Facebook (郵件)" data-tooltip="Facebook">
           <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3h11A2.5 2.5 0 0 1 18 5.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 2 14.5v-9Zm1.5.25v8.75c0 .55.45 1 1 1h11c.55 0 1-.45 1-1V5.75L10 10.1 3.5 5.75Z"/></svg>
         </a>
-        <a class="ol-rail-item ${SITE === 'youtube' ? 'is-active' : ''}" href="https://www.youtube.com/" title="行事曆">
+        <a class="ol-rail-item ${SITE === 'youtube' ? 'is-active' : ''}" href="https://www.youtube.com/" title="YouTube (行事曆)" data-tooltip="YouTube">
           <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor"><path d="M6 2a1 1 0 0 1 1 1v1h6V3a1 1 0 1 1 2 0v1h.5A2.5 2.5 0 0 1 18 6.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 2 15.5v-9A2.5 2.5 0 0 1 4.5 4H5V3a1 1 0 0 1 1-1Zm-1.5 6v7.5c0 .55.45 1 1 1h9c.55 0 1-.45 1-1V8h-11Z"/></svg>
         </a>
-        <a class="ol-rail-item ${SITE === 'instagram' ? 'is-active' : ''}" href="https://www.instagram.com/" title="連絡人">
+        <a class="ol-rail-item ${SITE === 'instagram' ? 'is-active' : ''}" href="https://www.instagram.com/" title="Instagram (連絡人)" data-tooltip="Instagram">
           <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor"><path d="M10 3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm-5.5 12.5C4.5 12.9 7 11.5 10 11.5s5.5 1.4 5.5 4v.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-.5Z"/></svg>
         </a>
-        <a class="ol-rail-item ${SITE === 'x' ? 'is-active' : ''}" href="https://x.com/home" title="待辦事項">
+        <a class="ol-rail-item ${SITE === 'x' ? 'is-active' : ''}" href="https://x.com/home" title="X / Twitter (待辦事項)" data-tooltip="X / Twitter">
           <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor"><path d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.79 6.8-6.79a1 1 0 0 1 1.4 0Z"/></svg>
         </a>
-        <a class="ol-rail-item ${SITE === 'threads' ? 'is-active' : ''}" href="https://www.threads.com/" title="檔案">
+        <a class="ol-rail-item ${SITE === 'threads' ? 'is-active' : ''}" href="https://www.threads.com/" title="Threads (檔案)" data-tooltip="Threads">
           <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor"><path d="M4.5 3A2.5 2.5 0 0 0 2 5.5v9A2.5 2.5 0 0 0 4.5 17h11a2.5 2.5 0 0 0 2.5-2.5v-7A2.5 2.5 0 0 0 15.5 5h-4.79l-1.42-1.41A2 2 0 0 0 7.88 3H4.5Z"/></svg>
         </a>
       </aside>
