@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Outlookify - Work Mode for Social Feeds",
-  "version": "1.2.0",
-  "description": "將 Facebook、YouTube、Instagram、X (Twitter) 與 Threads 的版面即時轉換為 Microsoft Outlook Web 三欄式介面，支援深淺色主題、廣告過濾與一鍵切換。",
+  "name": "Outlookify - Work Mode for Facebook & YouTube",
+  "version": "1.3.0",
+  "description": "將 Facebook 與 YouTube 的版面即時轉換為 Microsoft Outlook Web 三欄式介面，支援深淺色主題、廣告/Reels過濾、拖曳調寬與一鍵切換。",
   "permissions": [
     "storage",
     "tabs"
@@ -67,26 +67,6 @@
       "js": [
         "content/outlook-shell.js",
         "content/facebook-email.js"
-      ],
-      "run_at": "document_start"
-    },
-    {
-      "matches": [
-        "https://x.com/*",
-        "https://twitter.com/*",
-        "https://*.instagram.com/*",
-        "https://www.threads.net/*",
-        "https://www.threads.com/*",
-        "https://threads.net/*",
-        "https://threads.com/*"
-      ],
-      "css": [
-        "content/outlook-base.css",
-        "content/social-feed.css"
-      ],
-      "js": [
-        "content/outlook-shell.js",
-        "content/social-email.js"
       ],
       "run_at": "document_start"
     }

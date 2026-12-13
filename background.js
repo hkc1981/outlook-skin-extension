@@ -2,9 +2,6 @@ const DEFAULT_SETTINGS = {
   enabled: true,
   enableYoutube: true,
   enableFacebook: true,
-  enableInstagram: true,
-  enableX: true,
-  enableThreads: true,
   filterFbAds: true,
   mediaMode: 'blur', // 'blur' | 'hide' | 'grayscale' | 'normal'
   density: 'expanded', // 'expanded' | 'compact'
