@@ -499,10 +499,67 @@
     }
   }
 
+  // X (Twitter)-specific layout cleanup: force <main> parent flex container to align left
+  function fixXLayout() {
+    if (SITE !== 'x') return;
+    const main = document.querySelector('main[role="main"]');
+    if (!main) return;
+    let p = main.parentElement;
+    for (let i = 0; i < 5 && p && p !== document.body; i++) {
+      p.classList.add('ol-x-reset-parent');
+      p = p.parentElement;
+    }
+  }
+
+  // Threads-specific layout cleanup: Threads doesn't always use <main>, so we locate
+  // the actual feed column from the first post and pin it to the middle Outlook column.
+  function fixThreadsLayout() {
+    if (SITE !== 'threads') return;
+    const samplePost = document.querySelector(
+      '[data-pressable-container="true"] a[href*="/post/"], [data-pressable-container="true"] a[href^="/@"]'
+    )?.closest('[data-pressable-container="true"]');
+    if (!samplePost || isOwnUi(samplePost)) return;
+
+    // Walk up to find the feed column holding the list of posts (typically 480-720px wide)
+    let feedCol = null;
+    let cur = samplePost.parentElement;
+    for (let i = 0; i < 10 && cur && cur !== document.body; i++) {
+      const rect = cur.getBoundingClientRect();
+      if (rect.width >= 340 && rect.width <= 760 && cur.children.length >= 2) {
+        feedCol = cur;
+      }
+      cur = cur.parentElement;
+    }
+    if (!feedCol) return;
+
+    feedCol.classList.add('ol-threads-feed-col');
+
+    // Reset ancestors so nothing centers or shifts the feed column
+    let p = feedCol.parentElement;
+    for (let i = 0; i < 8 && p && p !== document.body; i++) {
+      p.classList.add('ol-threads-reset-parent');
+      // Hide Threads' native top/left nav siblings (logo, home/search/activity bar)
+      Array.from(p.children).forEach((sib) => {
+        if (sib === feedCol || sib.contains(feedCol) || isOwnUi(sib)) return;
+        if (sib.getAttribute('role') === 'dialog') return;
+        if (
+          sib.tagName === 'NAV' ||
+          sib.tagName === 'HEADER' ||
+          sib.querySelector('svg[aria-label="Threads"], a[href="/search"], a[href="/activity"]')
+        ) {
+          sib.classList.add('ol-threads-hide-chrome');
+        }
+      });
+      p = p.parentElement;
+    }
+  }
+
   function scanFeed() {
     if (document.documentElement.dataset.outlookify !== 'on') return;
     ensureReadingPane();
     fixInstagramLayout();
+    fixXLayout();
+    fixThreadsLayout();
     findPosts().forEach(wrapPostCard);
   }
 

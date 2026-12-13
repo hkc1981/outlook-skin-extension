@@ -31,15 +31,36 @@ html[data-outlookify="on"][data-outlookify-site="threads"] body {
 /* ---------- X (Twitter) Layout ---------- */
 html[data-outlookify="on"][data-outlookify-site="x"] header[role="banner"],
 html[data-outlookify="on"][data-outlookify-site="x"] [data-testid="sidebarColumn"],
-html[data-outlookify="on"][data-outlookify-site="x"] [data-testid="DMDrawer"] {
+html[data-outlookify="on"][data-outlookify-site="x"] [data-testid="DMDrawer"],
+html[data-outlookify="on"][data-outlookify-site="x"] [data-testid="GrokDrawer"] {
   display: none !important;
 }
 
+html[data-outlookify="on"][data-outlookify-site="x"] .ol-x-reset-parent {
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
 html[data-outlookify="on"][data-outlookify-site="x"] main[role="main"] {
+  position: relative !important;
   align-items: flex-start !important;
+  flex: none !important;
   margin-top: var(--ol-offset-top) !important;
   margin-left: var(--ol-offset-left) !important;
+  margin-right: 0 !important;
   width: var(--ol-list-w) !important;
+  min-width: var(--ol-list-w) !important;
+  max-width: var(--ol-list-w) !important;
+  overflow-x: hidden !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="x"] main[role="main"] > div {
+  width: var(--ol-list-w) !important;
+  min-width: var(--ol-list-w) !important;
   max-width: var(--ol-list-w) !important;
 }
 
@@ -51,6 +72,14 @@ html[data-outlookify="on"][data-outlookify-site="x"] [data-testid="primaryColumn
   border-left: none !important;
   border-right: 1px solid #e1dfdd !important;
   min-height: calc(100vh - var(--ol-offset-top)) !important;
+}
+
+/* De-virtualize X tweet cells so collapsed Outlook rows stack cleanly with 0 overlap/gaps */
+html[data-outlookify="on"][data-outlookify-site="x"] div[data-testid="cellInnerDiv"] {
+  position: relative !important;
+  transform: none !important;
+  top: auto !important;
+  width: 100% !important;
 }
 
 /* ---------- Instagram Layout ---------- */
@@ -100,15 +129,25 @@ html[data-outlookify="on"][data-outlookify-site="instagram"] main article {
 
 /* ---------- Threads Layout ---------- */
 html[data-outlookify="on"][data-outlookify-site="threads"] nav,
-html[data-outlookify="on"][data-outlookify-site="threads"] header:not(.ol-topbar) {
+html[data-outlookify="on"][data-outlookify-site="threads"] header:not(.ol-topbar),
+html[data-outlookify="on"][data-outlookify-site="threads"] .ol-threads-hide-chrome {
   display: none !important;
 }
 
-html[data-outlookify="on"][data-outlookify-site="threads"] main,
-html[data-outlookify="on"][data-outlookify-site="threads"] div[role="main"] {
+html[data-outlookify="on"][data-outlookify-site="threads"] .ol-threads-reset-parent {
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="threads"] .ol-threads-feed-col {
+  position: relative !important;
   margin-top: var(--ol-offset-top) !important;
   margin-left: var(--ol-offset-left) !important;
-  margin-right: auto !important;
+  margin-right: 0 !important;
   width: var(--ol-list-w) !important;
   min-width: var(--ol-list-w) !important;
   max-width: var(--ol-list-w) !important;
@@ -118,6 +157,11 @@ html[data-outlookify="on"][data-outlookify-site="threads"] div[role="main"] {
   min-height: calc(100vh - var(--ol-offset-top)) !important;
   box-sizing: border-box !important;
   overflow-x: hidden !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="threads"][data-outlookify-theme="dark"] .ol-threads-feed-col {
+  background: #1f1f1f !important;
+  border-right-color: #333333 !important;
 }
 
 /* ---------- Wrapped Social Post = Outlook Inbox Row ---------- */
