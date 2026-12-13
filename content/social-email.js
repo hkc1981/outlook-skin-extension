@@ -447,9 +447,62 @@
     el.prepend(chrome);
   }
 
+  // Instagram-specific layout cleanup: hide IG's left nav rail, right suggestions column,
+  // and Stories tray so <main> sits flush in the middle Outlook Inbox column.
+  function fixInstagramLayout() {
+    if (SITE !== 'instagram') return;
+    const main = document.querySelector('main[role="main"], main');
+    if (!main) return;
+
+    // 1. Reset ancestor flex/padding wrappers & hide left navigation rail siblings
+    let cur = main;
+    for (let i = 0; i < 6 && cur && cur !== document.body; i++) {
+      const parent = cur.parentElement;
+      if (!parent || parent === document.body) break;
+      parent.classList.add('ol-ig-reset-parent');
+
+      // Hide sibling columns of cur (e.g., IG's fixed left sidebar) that don't contain our UI
+      Array.from(parent.children).forEach((sib) => {
+        if (sib === cur || isOwnUi(sib)) return;
+        if (sib.tagName === 'DIV' || sib.tagName === 'ASIDE' || sib.tagName === 'NAV') {
+          // Only hide navigation/sidebar shells, not modals/dialogs
+          if (sib.getAttribute('role') === 'dialog') return;
+          sib.classList.add('ol-ig-hide-chrome');
+        }
+      });
+      cur = parent;
+    }
+
+    // 2. Inside <main>, hide the right "Suggested for you" column and top Stories bar
+    const firstArticle = main.querySelector('article');
+    if (firstArticle) {
+      let feedCol = firstArticle.parentElement;
+      while (feedCol && feedCol.parentElement && feedCol.parentElement !== main) {
+        // Hide any sibling of feedCol that looks like the right "Suggested for you" rail or Stories bar
+        Array.from(feedCol.parentElement.children).forEach((sib) => {
+          if (sib === feedCol || isOwnUi(sib)) return;
+          if (!sib.contains(firstArticle) && !sib.querySelector('article')) {
+            sib.classList.add('ol-ig-hide-chrome');
+          }
+        });
+        feedCol.classList.add('ol-ig-feed-col');
+        feedCol = feedCol.parentElement;
+      }
+      if (feedCol && feedCol !== main) {
+        feedCol.classList.add('ol-ig-feed-col');
+        Array.from(main.children).forEach((sib) => {
+          if (sib !== feedCol && !isOwnUi(sib) && !sib.querySelector('article')) {
+            sib.classList.add('ol-ig-hide-chrome');
+          }
+        });
+      }
+    }
+  }
+
   function scanFeed() {
     if (document.documentElement.dataset.outlookify !== 'on') return;
     ensureReadingPane();
+    fixInstagramLayout();
     findPosts().forEach(wrapPostCard);
   }
 

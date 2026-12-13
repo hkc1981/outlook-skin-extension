@@ -56,15 +56,26 @@ html[data-outlookify="on"][data-outlookify-site="x"] [data-testid="primaryColumn
 /* ---------- Instagram Layout ---------- */
 html[data-outlookify="on"][data-outlookify-site="instagram"] nav,
 html[data-outlookify="on"][data-outlookify-site="instagram"] div[role="navigation"],
-html[data-outlookify="on"][data-outlookify-site="instagram"] div[role="menu"] {
+html[data-outlookify="on"][data-outlookify-site="instagram"] div[role="menu"],
+html[data-outlookify="on"][data-outlookify-site="instagram"] .ol-ig-hide-chrome {
   display: none !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="instagram"] .ol-ig-reset-parent {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 html[data-outlookify="on"][data-outlookify-site="instagram"] main[role="main"],
 html[data-outlookify="on"][data-outlookify-site="instagram"] main {
+  position: relative !important;
   margin-top: var(--ol-offset-top) !important;
   margin-left: var(--ol-offset-left) !important;
-  margin-right: auto !important;
+  margin-right: 0 !important;
   width: var(--ol-list-w) !important;
   min-width: var(--ol-list-w) !important;
   max-width: var(--ol-list-w) !important;
@@ -74,6 +85,17 @@ html[data-outlookify="on"][data-outlookify-site="instagram"] main {
   min-height: calc(100vh - var(--ol-offset-top)) !important;
   box-sizing: border-box !important;
   overflow-x: hidden !important;
+}
+
+html[data-outlookify="on"][data-outlookify-site="instagram"] .ol-ig-feed-col,
+html[data-outlookify="on"][data-outlookify-site="instagram"] main article {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 /* ---------- Threads Layout ---------- */
