@@ -32,13 +32,15 @@ html[data-outlookify="on"][data-outlookify-site="facebook"] body {
   font-family: var(--ol-font) !important;
 }
 
-/* Hide Facebook native top header, right contacts rail, left nav rail, and Stories */
+/* Hide Facebook native top header, right contacts rail, left nav rail, Stories, and Reels trays */
 html[data-outlookify="on"][data-outlookify-site="facebook"] div[role="banner"],
 html[data-outlookify="on"][data-outlookify-site="facebook"] div[role="complementary"],
 html[data-outlookify="on"][data-outlookify-site="facebook"] div[data-pagelet="LeftRail"],
 html[data-outlookify="on"][data-outlookify-site="facebook"] div[data-pagelet="RightRail"],
 html[data-outlookify="on"][data-outlookify-site="facebook"] div[aria-label="限時動態"],
-html[data-outlookify="on"][data-outlookify-site="facebook"] div[aria-label="Stories"] {
+html[data-outlookify="on"][data-outlookify-site="facebook"] div[aria-label="Stories"],
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-fb-ads="hide"] div[aria-label*="Reels"],
+html[data-outlookify="on"][data-outlookify-site="facebook"][data-outlookify-fb-ads="hide"] div[aria-label*="連續短片"] {
   display: none !important;
 }
 

@@ -478,18 +478,18 @@
   }
 
   function isSponsoredPost(el) {
-    // 1. Direct ad links or explicit aria-labels
+    // 1. Direct ad links, Reels links, or explicit aria-labels
     if (
       el.querySelector(
-        'a[href*="/ads/about"], a[href*="ads/preferences"], a[href*="ad_id="], [aria-label="贊助"], [aria-label="Sponsored"]'
+        'a[href*="/ads/about"], a[href*="ads/preferences"], a[href*="ad_id="], a[href*="/reel/"], a[href*="/reels/"], [aria-label="贊助"], [aria-label="Sponsored"], [aria-label*="Reels"], [aria-label*="連續短片"]'
       )
     ) {
       return true;
     }
 
-    // 2. Check header links / subtitle spans for Sponsored ads AND Suggested pages/groups/reels
+    // 2. Check header links / subtitle spans for Sponsored ads, Reels, AND Suggested pages/groups
     const adOrSuggestedRegex =
-      /^(贊助|贊助內容|Sponsored|Paid partnership|為你推薦|為您推薦|向你推薦|推薦貼文|建議貼文|推薦社團|你可能認識的朋友|Reels 與短片|Suggested for you|Suggested post|Suggested groups|Suggested pages|People you may know|Reels and short videos|为你推荐|推荐小组|你可能认识的人)$/i;
+      /^(贊助|贊助內容|Sponsored|Paid partnership|為你推薦|為您推薦|向你推薦|推薦貼文|建議貼文|推薦社團|你可能認識的朋友|Reels|連續短片|短片|Reels 與短片|Reels 與短影片|Suggested for you|Suggested post|Suggested groups|Suggested pages|People you may know|Reels and short videos|为你推荐|推荐小组|你可能认识的人)$/i;
 
     const headerCandidates = el.querySelectorAll('a[role="link"], span, div[dir="auto"]');
     let checked = 0;
